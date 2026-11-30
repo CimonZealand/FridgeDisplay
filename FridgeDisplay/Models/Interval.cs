@@ -1,4 +1,6 @@
-﻿namespace FridgeDisplay.Models
+﻿using System.Text.Json.Serialization;
+
+namespace FridgeDisplay.Models
 {
     public class Interval
     {
@@ -8,5 +10,8 @@
         public double MinHumidity { get; set; } = 60.0;
         public double MaxHumidity { get; set; } = 80.0;
         public const double HumidityWarningMargin = 5.0;
+
+        [JsonPropertyName("humidityWarningMargin")]
+        public double HumidityWarningMarginPercentagePoints => HumidityWarningMargin;
     }
 }

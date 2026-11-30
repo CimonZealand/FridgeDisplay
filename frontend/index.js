@@ -1,22 +1,45 @@
 const apiBaseUrl = document.getElementById("app").dataset.apiBaseUrl;
 const latestMeasurementUrl = new URL("/api/measurements/latest", apiBaseUrl).href;
+const intervalUrl = new URL("/api/interval", apiBaseUrl).href;
 
-function getReadingStatus(value, minimum, maximum) {
+function getReadingStatus(value, minimum, maximum, warningMargin) {
     if (!Number.isFinite(value)) {
         return { level: "neutral", label: "Ingen måling" };
     }
 
+    if (![minimum, maximum, warningMargin].every(Number.isFinite) ||
+        minimum > maximum || warningMargin < 0) {
+        return { level: "neutral", label: "Grænser mangler" };
+    }
+
+    if (value < minimum - warningMargin || value > maximum + warningMargin) {
+        return { level: "alarm", label: "Alarm" };
+    }
+
     if (value < minimum || value > maximum) {
-        return { level: "warning", label: "Uden for interval" };
+        return { level: "warning", label: "Advarsel" };
     }
 
     return { level: "optimal", label: "Optimal" };
+}
+
+function formatInterval(minimum, maximum, unit) {
+    if (!Number.isFinite(minimum) || !Number.isFinite(maximum) || minimum > maximum) {
+        return null;
+    }
+
+    return `${minimum.toLocaleString("da-DK")}–${maximum.toLocaleString("da-DK")} ${unit}`;
 }
 
 Vue.createApp({
     data() {
         return {
             measurement: null,
+            intervals: null,
+            intervalDraft: null,
+            intervalSaving: false,
+            intervalSaveMessage: "",
+            intervalRevision: 0,
             requestState: "loading",
             pollTimer: null
         };
@@ -28,11 +51,20 @@ Vue.createApp({
         humidity() {
             return this.measurement?.humidity;
         },
+        temperatureInterval() {
+            return formatInterval(this.intervals?.minTemperature, this.intervals?.maxTemperature, "°C");
+        },
+        humidityInterval() {
+            return formatInterval(this.intervals?.minHumidity, this.intervals?.maxHumidity, "%");
+        },
         temperatureStatus() {
-            return getReadingStatus(this.temperature, 2, 5);
+            return getReadingStatus(
+                this.temperature, this.intervals?.minTemperature, this.intervals?.maxTemperature, 0);
         },
         humidityStatus() {
-            return getReadingStatus(this.humidity, 50, 75);
+            return getReadingStatus(
+                this.humidity, this.intervals?.minHumidity, this.intervals?.maxHumidity,
+                this.intervals?.humidityWarningMargin);
         },
         summaryStatus() {
             if (this.requestState === "loading") {
@@ -43,35 +75,97 @@ Vue.createApp({
                 return { level: "neutral", label: "Kan ikke hente målinger" };
             }
 
+            if (!this.measurement) {
+                return { level: "neutral", label: "Måling mangler" };
+            }
+
+            if (!this.intervals) {
+                return { level: "neutral", label: "Kan ikke hente intervaller" };
+            }
+
             const levels = [this.temperatureStatus.level, this.humidityStatus.level];
+            if (levels.includes("alarm")) {
+                return { level: "alarm", label: "Alarm" };
+            }
+
             if (levels.includes("warning")) {
                 return { level: "warning", label: "Advarsel" };
             }
 
             if (levels.includes("neutral")) {
-                return { level: "neutral", label: "Måling mangler" };
+                return { level: "neutral", label: "Måling eller grænser mangler" };
             }
 
             return { level: "optimal", label: "Optimal" };
         }
     },
     mounted() {
-        this.loadLatestMeasurement();
-        this.pollTimer = window.setInterval(() => this.loadLatestMeasurement(), 10000);
+        this.refreshDisplay();
+        this.pollTimer = window.setInterval(() => this.refreshDisplay(), 10000);
     },
     beforeUnmount() {
         window.clearInterval(this.pollTimer);
     },
     methods: {
-        async loadLatestMeasurement() {
+        openIntervalEditor() {
+            const { minTemperature, maxTemperature, minHumidity, maxHumidity } = this.intervals;
+
+            this.intervalSaveMessage = "";
+
+            this.intervalDraft = {
+                minTemperature,
+                maxTemperature,
+                minHumidity,
+                maxHumidity
+            };
+        },
+        async saveIntervals() {
+            if (!this.intervalDraft || this.intervalSaving) return;
+
+            this.intervalSaving = true;
+            this.intervalSaveMessage = "";
+
             try {
-                const response = await axios.get(latestMeasurementUrl, { timeout: 5000 });
-                this.measurement = response.status === 204 ? null : response.data;
-                this.requestState = "ready";
-            } catch {
+                const { data } = await axios.put(intervalUrl, {
+                    id: this.intervals?.id ?? 0,
+                    ...this.intervalDraft
+                }, { timeout: 5000 });
+
+                this.intervalRevision++;
+                this.intervals = data;
+                this.intervalSaveMessage = "Grænserne er gemt.";
+            } catch (error) {
+                const message = error.response?.data;
+                this.intervalSaveMessage = typeof message === "string" && message
+                    ? message
+                    : "Grænserne kunne ikke gemmes.";
+            } finally {
+                this.intervalSaving = false;
+            }
+        },
+        async refreshDisplay() {
+            const revision = this.intervalRevision;
+            const [measurementResult, intervalResult] = await Promise.allSettled([
+                axios.get(latestMeasurementUrl, { timeout: 5000 }),
+                axios.get(intervalUrl, { timeout: 5000 })
+            ]);
+
+            if (revision === this.intervalRevision) {
+                this.intervals = intervalResult.status === "fulfilled"
+                    ? intervalResult.value.data
+                    : null;
+            }
+
+            if (measurementResult.status === "rejected") {
                 this.measurement = null;
                 this.requestState = "error";
+                return;
             }
+
+            const response = measurementResult.value;
+            this.measurement = response.status === 204 ? null : response.data;
+            this.requestState = "ready";
         }
     }
 }).mount("#app");
+

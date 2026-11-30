@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="da">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -9,6 +10,7 @@
     <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js" defer></script>
     <script src="index.js" defer></script>
 </head>
+
 <body>
     <div class="display-shell" id="app" data-api-base-url="http://localhost:5093" v-cloak>
         <header class="display-header">
@@ -18,8 +20,9 @@
                 </span>
                 <span>Fridge Guard</span>
             </div>
-            <button class="admin-button" type="button" disabled>
-                Log ind / admin
+            <button class="admin-button" type="button" :disabled="!intervals || intervalSaving" :aria-expanded="intervalDraft !== null"
+                @click="openIntervalEditor">
+                Indstil grænser (demo)
             </button>
         </header>
 
@@ -32,14 +35,15 @@
                 <span class="demo-label">Testdata</span>
             </div>
 
-            <!-- Status uses the example intervals while the API serves demo data. -->
             <section class="monitor" :data-status="summaryStatus.level" aria-label="Køleskabets målinger">
                 <div class="monitor-summary" aria-live="polite">
                     <span>Samlet status</span>
-                    <span class="status-label"><span class="status-dot" aria-hidden="true"></span><span v-text="summaryStatus.label">Afventer</span></span>
+                    <span class="status-label"><span class="status-dot" aria-hidden="true"></span><span
+                            v-text="summaryStatus.label">Afventer</span></span>
                 </div>
                 <div class="readings">
-                    <section class="reading" :data-status="temperatureStatus.level" aria-labelledby="temperature-heading">
+                    <section class="reading" :data-status="temperatureStatus.level"
+                        aria-labelledby="temperature-heading">
                         <div class="reading-heading">
                             <span class="reading-icon" aria-hidden="true">
                                 <span class="icon icon-thermometer"></span>
@@ -53,8 +57,10 @@
                             <span class="reading-unit">°C</span>
                         </p>
                         <p class="reading-detail">
-                            <span class="status-label"><span class="status-dot" aria-hidden="true"></span><span v-text="temperatureStatus.label">Afventer</span></span>
-                            <span>Eksempelinterval <strong>2–5 °C</strong></span>
+                            <span class="status-label"><span class="status-dot" aria-hidden="true"></span><span
+                                    v-text="temperatureStatus.label">Afventer</span></span>
+                            <span v-if="temperatureInterval">Optimalt interval <strong
+                                    v-text="temperatureInterval"></strong></span>
                         </p>
                     </section>
 
@@ -72,8 +78,10 @@
                             <span class="reading-unit">%</span>
                         </p>
                         <p class="reading-detail">
-                            <span class="status-label"><span class="status-dot" aria-hidden="true"></span><span v-text="humidityStatus.label">Afventer</span></span>
-                            <span>Eksempelinterval <strong>50–75 %</strong></span>
+                            <span class="status-label"><span class="status-dot" aria-hidden="true"></span><span
+                                    v-text="humidityStatus.label">Afventer</span></span>
+                            <span v-if="humidityInterval">Optimalt interval <strong
+                                    v-text="humidityInterval"></strong></span>
                         </p>
                     </section>
                 </div>
@@ -90,7 +98,36 @@
                     <li data-status="alarm"><span class="status-dot" aria-hidden="true"></span>Alarm</li>
                 </ul>
             </footer>
+            <form v-if="intervalDraft" aria-labelledby="interval-heading" @submit.prevent="saveIntervals">
+                <h2 id="interval-heading">Indstil grænser</h2>
+
+                <p><label>Minimum temperatur (°C)
+                        <input type="number" step="any" v-model.number="intervalDraft.minTemperature" required :disabled="intervalSaving">
+                    </label></p>
+
+                <p><label>Maksimum temperatur (°C)
+                        <input type="number" step="any" v-model.number="intervalDraft.maxTemperature" required :disabled="intervalSaving">
+                    </label></p>
+
+                <p><label>Minimum luftfugtighed (%)
+                        <input type="number" step="any" min="0" max="100" v-model.number="intervalDraft.minHumidity" required :disabled="intervalSaving">
+                    </label></p>
+
+                <p><label>Maksimum luftfugtighed (%)
+                        <input type="number" step="any" min="0" max="100" v-model.number="intervalDraft.maxHumidity" required :disabled="intervalSaving">
+                    </label></p>
+
+                <button class="admin-button" type="submit" :disabled="intervalSaving">
+                    {{ intervalSaving ? "Gemmer…" : "Gem" }}
+                </button>
+                <button class="admin-button" type="button" :disabled="intervalSaving"
+                        @click="intervalDraft = null">
+                    Luk
+                </button>
+                <p role="status">{{ intervalSaveMessage }}</p>
+            </form>
         </main>
     </div>
 </body>
+
 </html>
