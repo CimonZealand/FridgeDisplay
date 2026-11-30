@@ -1,6 +1,5 @@
 <!DOCTYPE html>
 <html lang="da">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -10,82 +9,132 @@
     <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js" defer></script>
     <script src="index.js" defer></script>
 </head>
-
 <body>
-    <div class="display-shell" id="app" data-api-base-url="http://localhost:5093" v-cloak>
-        <header class="display-header">
-            <div class="brand">
-                <span class="brand-mark" aria-hidden="true">
-                    <span class="icon icon-thermometer"></span>
-                </span>
-                <span>Fridge Guard</span>
-            </div>
-            <button class="admin-button" type="button" :disabled="!intervals || intervalSaving" :aria-expanded="intervalDraft !== null"
-                @click="openIntervalEditor">
-                Indstil grænser (demo)
-            </button>
-        </header>
-
-        <main>
-            <div class="display-heading">
-                <div>
-                    <p class="location">Kantinen</p>
-                    <h1>Køleskab 01</h1>
+    <div id="app" data-api-base-url="http://localhost:5093" v-cloak>
+        <main class="display-shell" :data-status="summaryStatus.level">
+            <div v-if="intervalDraft" class="display-view settings-view">
+                <div class="display-heading">
+                    <div>
+                        <p class="location">Køleskab 01</p>
+                        <h1 ref="intervalEditorHeading" id="interval-heading" tabindex="-1">Indstil grænser</h1>
+                    </div>
                 </div>
-                <span class="demo-label">Testdata</span>
-            </div>
 
-            <section class="monitor" :data-status="summaryStatus.level" aria-label="Køleskabets målinger">
-                <div class="monitor-summary" aria-live="polite">
-                    <span>Samlet status</span>
-                    <span class="status-label"><span class="status-dot" aria-hidden="true"></span><span
-                            v-text="summaryStatus.label">Afventer</span></span>
-                </div>
-                <div class="readings">
-                    <section class="reading" :data-status="temperatureStatus.level"
-                        aria-labelledby="temperature-heading">
-                        <div class="reading-heading">
-                            <span class="reading-icon" aria-hidden="true">
-                                <span class="icon icon-thermometer"></span>
-                            </span>
-                            <h2 id="temperature-heading">Temperatur</h2>
+                <form class="interval-editor" aria-labelledby="interval-heading" @submit.prevent="saveIntervals">
+                    <div class="interval-fields">
+                        <fieldset :disabled="intervalSaving">
+                            <legend>Temperatur (°C)</legend>
+                            <div class="interval-pair">
+                                <label>Minimum
+                                    <input type="number" step="any" v-model.number="intervalDraft.minTemperature" required>
+                                </label>
+                                <label>Maksimum
+                                    <input type="number" step="any" v-model.number="intervalDraft.maxTemperature" required>
+                                </label>
+                            </div>
+                        </fieldset>
+                        <fieldset :disabled="intervalSaving">
+                            <legend>Luftfugtighed (%)</legend>
+                            <div class="interval-pair">
+                                <label>Minimum
+                                    <input type="number" step="any" min="0" max="100" v-model.number="intervalDraft.minHumidity" required>
+                                </label>
+                                <label>Maksimum
+                                    <input type="number" step="any" min="0" max="100" v-model.number="intervalDraft.maxHumidity" required>
+                                </label>
+                            </div>
+                        </fieldset>
+                    </div>
+                    <div class="editor-footer">
+                        <p class="editor-message" role="status" v-text="intervalSaveMessage"></p>
+                        <div class="editor-actions">
+                            <button class="admin-button" type="button" :disabled="intervalSaving" @click="closeIntervalEditor">
+                                Luk
+                            </button>
+                            <button class="admin-button primary-button" type="submit" :disabled="intervalSaving"
+                                    v-text="intervalSaving ? 'Gemmer…' : 'Gem'">Gem</button>
                         </div>
-                        <p class="reading-value">
-                            <span class="reading-number" v-text="Number.isFinite(temperature)
-                                ? temperature.toLocaleString('da-DK', { minimumFractionDigits: 1, maximumFractionDigits: 1 })
-                                : '—'">—</span>
-                            <span class="reading-unit">°C</span>
-                        </p>
-                        <p class="reading-detail">
-                            <span class="status-label"><span class="status-dot" aria-hidden="true"></span><span
-                                    v-text="temperatureStatus.label">Afventer</span></span>
-                            <span v-if="temperatureInterval">Optimalt interval <strong
-                                    v-text="temperatureInterval"></strong></span>
-                        </p>
-                    </section>
+                    </div>
+                </form>
+            </div>
 
-                    <section class="reading" :data-status="humidityStatus.level" aria-labelledby="humidity-heading">
-                        <div class="reading-heading">
-                            <span class="reading-icon" aria-hidden="true">
-                                <span class="icon icon-droplet"></span>
-                            </span>
-                            <h2 id="humidity-heading">Luftfugtighed</h2>
-                        </div>
-                        <p class="reading-value">
-                            <span class="reading-number" v-text="Number.isFinite(humidity)
-                                ? humidity.toLocaleString('da-DK', { maximumFractionDigits: 1 })
-                                : '—'">—</span>
-                            <span class="reading-unit">%</span>
-                        </p>
-                        <p class="reading-detail">
-                            <span class="status-label"><span class="status-dot" aria-hidden="true"></span><span
-                                    v-text="humidityStatus.label">Afventer</span></span>
-                            <span v-if="humidityInterval">Optimalt interval <strong
-                                    v-text="humidityInterval"></strong></span>
-                        </p>
-                    </section>
+            <div v-else class="display-view">
+                <div class="display-heading">
+                    <div>
+                        <p class="location">Kantinen</p>
+                        <h1>Køleskab 01</h1>
+                    </div>
+                    <span class="demo-label">Testdata</span>
                 </div>
-            </section>
+
+                <section class="monitor" aria-label="Køleskabets målinger">
+                    <div class="monitor-summary">
+                        <div class="monitor-status" aria-live="polite">
+                            <span>Samlet status</span>
+                            <span class="status-label">
+                                <span class="status-dot" aria-hidden="true"></span>
+                                <span v-text="summaryStatus.label">Afventer</span>
+                            </span>
+                        </div>
+                        <div class="monitor-actions">
+                            <span v-if="intervalSaveMessage" class="save-notice" role="status"
+                                  v-text="intervalSaveMessage"></span>
+                            <div class="monitor-buttons">
+                                <button ref="intervalEditorButton" class="admin-button" type="button"
+                                        :disabled="!intervals || intervalSaving" @click="openIntervalEditor">
+                                    Indstil grænser (demo)
+                                </button>
+                                <button class="admin-button" type="button" disabled>Log ind</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="readings">
+                        <section class="reading" :data-status="temperatureStatus.level" aria-labelledby="temperature-heading">
+                            <div class="reading-heading">
+                                <span class="reading-icon" aria-hidden="true">
+                                    <span class="icon icon-thermometer"></span>
+                                </span>
+                                <h2 id="temperature-heading">Temperatur</h2>
+                            </div>
+                            <p class="reading-value">
+                                <span class="reading-number" v-text="Number.isFinite(temperature)
+                                    ? temperature.toLocaleString('da-DK', { minimumFractionDigits: 1, maximumFractionDigits: 1 })
+                                    : '—'">—</span>
+                                <span class="reading-unit">°C</span>
+                            </p>
+                            <p class="reading-detail">
+                                <span class="status-label">
+                                    <span class="status-dot" aria-hidden="true"></span>
+                                    <span v-text="temperatureStatus.label">Afventer</span>
+                                </span>
+                                <span v-if="temperatureInterval">Optimalt interval <strong v-text="temperatureInterval"></strong></span>
+                            </p>
+                        </section>
+
+                        <section class="reading" :data-status="humidityStatus.level" aria-labelledby="humidity-heading">
+                            <div class="reading-heading">
+                                <span class="reading-icon" aria-hidden="true">
+                                    <span class="icon icon-droplet"></span>
+                                </span>
+                                <h2 id="humidity-heading">Luftfugtighed</h2>
+                            </div>
+                            <p class="reading-value">
+                                <span class="reading-number" v-text="Number.isFinite(humidity)
+                                    ? humidity.toLocaleString('da-DK', { maximumFractionDigits: 1 })
+                                    : '—'">—</span>
+                                <span class="reading-unit">%</span>
+                            </p>
+                            <p class="reading-detail">
+                                <span class="status-label">
+                                    <span class="status-dot" aria-hidden="true"></span>
+                                    <span v-text="humidityStatus.label">Afventer</span>
+                                </span>
+                                <span v-if="humidityInterval">Optimalt interval <strong v-text="humidityInterval"></strong></span>
+                            </p>
+                        </section>
+                    </div>
+                </section>
+            </div>
 
             <footer class="display-footer">
                 <p class="last-reading">
@@ -98,36 +147,7 @@
                     <li data-status="alarm"><span class="status-dot" aria-hidden="true"></span>Alarm</li>
                 </ul>
             </footer>
-            <form v-if="intervalDraft" aria-labelledby="interval-heading" @submit.prevent="saveIntervals">
-                <h2 id="interval-heading">Indstil grænser</h2>
-
-                <p><label>Minimum temperatur (°C)
-                        <input type="number" step="any" v-model.number="intervalDraft.minTemperature" required :disabled="intervalSaving">
-                    </label></p>
-
-                <p><label>Maksimum temperatur (°C)
-                        <input type="number" step="any" v-model.number="intervalDraft.maxTemperature" required :disabled="intervalSaving">
-                    </label></p>
-
-                <p><label>Minimum luftfugtighed (%)
-                        <input type="number" step="any" min="0" max="100" v-model.number="intervalDraft.minHumidity" required :disabled="intervalSaving">
-                    </label></p>
-
-                <p><label>Maksimum luftfugtighed (%)
-                        <input type="number" step="any" min="0" max="100" v-model.number="intervalDraft.maxHumidity" required :disabled="intervalSaving">
-                    </label></p>
-
-                <button class="admin-button" type="submit" :disabled="intervalSaving">
-                    {{ intervalSaving ? "Gemmer…" : "Gem" }}
-                </button>
-                <button class="admin-button" type="button" :disabled="intervalSaving"
-                        @click="intervalDraft = null">
-                    Luk
-                </button>
-                <p role="status">{{ intervalSaveMessage }}</p>
-            </form>
         </main>
     </div>
 </body>
-
 </html>

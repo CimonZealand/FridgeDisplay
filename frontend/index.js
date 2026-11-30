@@ -108,6 +108,8 @@ Vue.createApp({
     },
     methods: {
         openIntervalEditor() {
+            if (!this.intervals || this.intervalSaving) return;
+
             const { minTemperature, maxTemperature, minHumidity, maxHumidity } = this.intervals;
 
             this.intervalSaveMessage = "";
@@ -118,6 +120,13 @@ Vue.createApp({
                 minHumidity,
                 maxHumidity
             };
+
+            this.$nextTick(() => this.$refs.intervalEditorHeading?.focus());
+        },
+        closeIntervalEditor() {
+            this.intervalDraft = null;
+            this.intervalSaveMessage = "";
+            this.$nextTick(() => this.$refs.intervalEditorButton?.focus());
         },
         async saveIntervals() {
             if (!this.intervalDraft || this.intervalSaving) return;
@@ -133,6 +142,7 @@ Vue.createApp({
 
                 this.intervalRevision++;
                 this.intervals = data;
+                this.closeIntervalEditor();
                 this.intervalSaveMessage = "Grænserne er gemt.";
             } catch (error) {
                 const message = error.response?.data;
