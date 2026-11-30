@@ -24,4 +24,4 @@ while True:
     except Exception as e:
         print(f"Fejl: {e}")
 
-    time.sleep(2)
+    time.sleep(60) # Vent i 60 sekunder, før næste måling
