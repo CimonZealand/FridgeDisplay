@@ -32,13 +32,18 @@ builder.Services.AddSwaggerGen();
 builder.Services.AddDbContext<FridgeAidDbContext>(options =>
     options.UseMySQL(builder.Configuration.GetConnectionString("FridgeAidDb")));
 
-//Dependency injection til MeasurementRepoDB, så den kan bruges i controlleren.
-//builder.Services.AddScoped<IMeasurementRepository, MeasurementRepoDB>();
-builder.Services.AddSingleton<IMeasurementRepo>(new MeasurementsRepoList(includesTestData: true));
+if (builder.Configuration.GetValue<bool>("Measurements:UseTestData"))
+{
+    builder.Services.AddSingleton<IMeasurementRepo>(new MeasurementsRepoList(includesTestData: true));
+}
+else
+{
+    builder.Services.AddScoped<IMeasurementRepo, MeasurementRepoDB>();
+}
 
-builder.Services.AddSingleton<IIntervalRepo>(new IntervalRepoList());
+//builder.Services.AddSingleton<IIntervalRepo>(new IntervalRepoList());
 
-//builder.Services.AddScoped<IIntervalRepo, IntervalRepoDB>(); -- vi har ikke IntervalRepoDB endnu :) 
+builder.Services.AddScoped<IIntervalRepo, IntervalRepoDB>(); // vi har ikke IntervalRepoDB endnu :) 
 
 //builder.Services.AddScoped<IAdminRepo, AdminRepoDB>();  //login til admin 
 

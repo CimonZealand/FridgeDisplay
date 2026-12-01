@@ -51,6 +51,35 @@ Vue.createApp({
         humidity() {
             return this.measurement?.humidity;
         },
+        measurementSource() {
+            const isTestData = this.measurement?.isTestData;
+            if (typeof isTestData !== "boolean") {
+                return null;
+            }
+
+            return isTestData ? "Testdata" : "Måledata";
+        },
+        lastMeasurementTime() {
+            if (!this.measurement) {
+                return "Intet tidspunkt endnu";
+            }
+
+            const measuredAt = this.measurement.measuredAt;
+            if (typeof measuredAt !== "string" || !/(?:Z|[+-]\d{2}:\d{2})$/i.test(measuredAt)) {
+                return "Tidspunkt ukendt";
+            }
+
+            const date = new Date(measuredAt);
+            if (Number.isNaN(date.getTime())) {
+                return "Tidspunkt ukendt";
+            }
+
+            return date.toLocaleString("da-DK", {
+                dateStyle: "short",
+                timeStyle: "short",
+                timeZone: "Europe/Copenhagen"
+            });
+        },
         temperatureInterval() {
             return formatInterval(this.intervals?.minTemperature, this.intervals?.maxTemperature, "°C");
         },

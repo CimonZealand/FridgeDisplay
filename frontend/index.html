@@ -64,7 +64,7 @@
                         <p class="location">Kantinen</p>
                         <h1>Køleskab 01</h1>
                     </div>
-                    <span class="demo-label">Testdata</span>
+                    <span v-if="measurementSource" class="demo-label" v-text="measurementSource"></span>
                 </div>
 
                 <section class="monitor" aria-label="Køleskabets målinger">
@@ -139,7 +139,7 @@
             <footer class="display-footer">
                 <p class="last-reading">
                     <span class="icon icon-clock" aria-hidden="true"></span>
-                    <span>Seneste måling <strong>Intet tidspunkt endnu</strong></span>
+                    <span>Seneste måling <strong v-text="lastMeasurementTime">Intet tidspunkt endnu</strong></span>
                 </p>
                 <ul class="status-key" aria-label="Betydning af statusfarver">
                     <li data-status="optimal"><span class="status-dot" aria-hidden="true"></span>Optimal</li>

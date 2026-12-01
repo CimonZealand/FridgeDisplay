@@ -1,4 +1,4 @@
-﻿using FridgeDisplay.Models;
+using FridgeDisplay.Models;
 namespace FridgeDisplay.Repositories
 {
     public class MeasurementsRepoList : IMeasurementRepo
@@ -11,9 +11,9 @@ namespace FridgeDisplay.Repositories
             if (includesTestData == true)
             {
                 //Tilføj testdata her
-                AddMeasurement(new Measurement { Temperature = 25.5, Humidity = 60, DoorClosed = true });
-                AddMeasurement(new Measurement { Temperature = 30.2, Humidity = 55, DoorClosed = false });
-                AddMeasurement(new Measurement { Temperature = 28.7, Humidity = 65, DoorClosed = true });
+                AddMeasurement(new Measurement { Temperature = 25.5, Humidity = 60, DoorClosed = true, IsTestData = true });
+                AddMeasurement(new Measurement { Temperature = 30.2, Humidity = 55, DoorClosed = false, IsTestData = true });
+                AddMeasurement(new Measurement { Temperature = 28.7, Humidity = 65, DoorClosed = true, IsTestData = true });
             }
 
         }
