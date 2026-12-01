@@ -33,7 +33,7 @@ builder.Services.AddDbContext<FridgeAidDbContext>(options =>
     options.UseMySQL(builder.Configuration.GetConnectionString("FridgeAidDb")));
 
 //Dependency injection til MeasurementRepoDB, så den kan bruges i controlleren.
-builder.Services.AddScoped<IMeasurementRepository, MeasurementRepoDB>();
+builder.Services.AddScoped<IMeasurementRepo, MeasurementRepoDB>();
 //builder.Services.AddSingleton<IMeasurementRepo>(new MeasurementsRepoList(includesTestData: true));
 
 builder.Services.AddSingleton<IIntervalRepo>(new IntervalRepoList());
