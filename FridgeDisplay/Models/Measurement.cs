@@ -10,6 +10,6 @@ namespace FridgeDisplay.Models
         public bool DoorClosed { get; set; } = true;
 
         [NotMapped]
-        public bool IsTestData { get; internal set; }
+        public bool IsTestData { get; internal set; } 
     }
 }
