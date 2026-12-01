@@ -1,0 +1,8 @@
+[Unit]
+Description=FridgeAid Raspberry Pi Update
+
+[Service]
+Type=oneshot
+User=zealand
+WorkingDirectory=/home/zealand/FridgeDisplay
+ExecStart=/bin/bash /home/zealand/FridgeDisplay/RaspberryPi/Deployment/update-pi.sh
