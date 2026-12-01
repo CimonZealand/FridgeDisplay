@@ -1,4 +1,6 @@
-﻿namespace FridgeDisplay.Models
+using System.ComponentModel.DataAnnotations.Schema;
+
+namespace FridgeDisplay.Models
 {
     public class Measurement
     {
@@ -6,5 +8,8 @@
         public double Temperature { get; set; }
         public double Humidity { get; set; }
         public bool DoorClosed { get; set; } = true;
+
+        [NotMapped]
+        public bool IsTestData { get; internal set; } 
     }
 }

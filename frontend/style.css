@@ -7,7 +7,8 @@
     --divider: #dce7e2;
     --panel: #fff;
     --optimal: #116447;
-    --warning: #825209;
+    --warning: #4f4a00;
+    --warning-accent: #faf737;
     --alarm: #a92631;
 }
 
@@ -168,9 +169,9 @@ h1:focus {
 
 [data-status="warning"] {
     --status-ink: var(--warning);
-    --status-soft: #fff3d8;
-    --status-edge: #bd8d3c;
-    --status-dot: #ac710d;
+    --status-soft: var(--warning-accent);
+    --status-edge: var(--warning-accent);
+    --status-dot: var(--warning);
 }
 
 [data-status="alarm"] {
@@ -280,6 +281,15 @@ h1:focus {
     white-space: nowrap;
 }
 
+.reading[data-status="warning"] .reading-value {
+    color: var(--warning-accent);
+    text-shadow:
+        -1px 0 var(--warning),
+        1px 0 var(--warning),
+        0 -1px var(--warning),
+        0 1px var(--warning);
+}
+
 .reading-number {
     font-size: clamp(3.5rem, min(9.6vw, 13vh), 7.4rem);
     font-weight: 740;
@@ -340,6 +350,11 @@ h1:focus {
 .status-key li {
     color: var(--status-ink);
     font-weight: 650;
+}
+
+.status-key li[data-status="warning"] .status-dot {
+    background: var(--warning-accent);
+    border: 1px solid var(--warning);
 }
 
 .interval-editor {
