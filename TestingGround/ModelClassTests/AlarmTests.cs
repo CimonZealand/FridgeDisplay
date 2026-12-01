@@ -14,7 +14,7 @@ namespace TestingGround.ModelClassTests
             var eventWasRaised = false;
 
             alarm.AlarmTriggered += (_, _) => eventWasRaised = true;
-            alarm.UpdateStatus(isCritical: true);
+            alarm.UpdateStatus(newStatusIsCritical: true);
             Assert.True(eventWasRaised);
         }
 
@@ -26,7 +26,7 @@ namespace TestingGround.ModelClassTests
 
             alarm.AlarmTriggered += (_, _) => eventWasRaised = true;
 
-            alarm.UpdateStatus(isCritical: false);
+            alarm.UpdateStatus(newStatusIsCritical: false);
             Assert.False(eventWasRaised);
         }
 
@@ -38,8 +38,8 @@ namespace TestingGround.ModelClassTests
 
             alarm.AlarmTriggered += (_, _) => eventCount++;
 
-            alarm.UpdateStatus(isCritical: true);
-            alarm.UpdateStatus(isCritical: true);
+            alarm.UpdateStatus(newStatusIsCritical: true);
+            alarm.UpdateStatus(newStatusIsCritical: true);
 
             Assert.Equal(1, eventCount);
         }
@@ -52,9 +52,9 @@ namespace TestingGround.ModelClassTests
 
             alarm.AlarmTriggered += (_, _) => eventCount++;
 
-            alarm.UpdateStatus(isCritical: true);
-            alarm.UpdateStatus(isCritical: false);
-            alarm.UpdateStatus(isCritical: true);
+            alarm.UpdateStatus(newStatusIsCritical: true);
+            alarm.UpdateStatus(newStatusIsCritical: false);
+            alarm.UpdateStatus(newStatusIsCritical: true);
 
             Assert.Equal(2, eventCount);
         }
@@ -67,8 +67,8 @@ namespace TestingGround.ModelClassTests
 
             alarm.AlarmCleared += (_, _) => eventWasRaised = true;
 
-            alarm.UpdateStatus(isCritical: true);
-            alarm.UpdateStatus(isCritical: false);
+            alarm.UpdateStatus(newStatusIsCritical: true);
+            alarm.UpdateStatus(newStatusIsCritical: false);
 
             Assert.True(eventWasRaised);
         }

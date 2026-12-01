@@ -2,23 +2,24 @@
 {
     public class Alarm
     {
-        private bool _isCritical;
+        private bool _lastKnownStatusWasCritical;
         public event EventHandler? AlarmCleared;
 
-        //Andre klasser kan abbonere på dette event
+        // Andre klasser kan abbonere på dette event
         public event EventHandler? AlarmTriggered;
 
-        public void UpdateStatus(bool isCritical)
+        public void UpdateStatus(bool newStatusIsCritical)
         {
-            // Udløs kun eventet ved skiftet til kritisk status
-            if (isCritical && !_isCritical)
+            // Udløs eventet, når status skifter fra normal til kritisk
+            if (newStatusIsCritical && !_lastKnownStatusWasCritical)
             {
-                _isCritical = true;
+                _lastKnownStatusWasCritical = true;
                 AlarmTriggered?.Invoke(this, EventArgs.Empty);
             }
-            else if (!isCritical && _isCritical)
+            // Udløs eventet, når status skifter fra kritisk til normal
+            else if (!newStatusIsCritical && _lastKnownStatusWasCritical)
             {
-                _isCritical = false;
+                _lastKnownStatusWasCritical = false;
                 AlarmCleared?.Invoke(this, EventArgs.Empty);
             }
         }
