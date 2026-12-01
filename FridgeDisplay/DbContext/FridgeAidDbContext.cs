@@ -13,5 +13,7 @@ namespace FridgeAid.Api.Data
         // DbSet'ene tilføjes her, når modelklasserne er lavet
         public DbSet<Measurement> Measurements { get; set; }
         public DbSet<Admin> Admins { get; set; }
+        public DbSet<Interval> Intervals { get; set; }
+
     }
 }
