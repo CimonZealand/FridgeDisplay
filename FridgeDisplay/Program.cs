@@ -46,8 +46,8 @@ else
 
 builder.Services.AddScoped<IIntervalRepo, IntervalRepoDB>(); // vi har ikke IntervalRepoDB endnu :) 
 
-builder.Services.AddSingleton<IAdminRepo>(new AdminRepoList(includesTestData: true));
-builder.Services.AddScoped<LoginService>();
+//builder.Services.AddSingleton<IAdminRepo>(new AdminRepoList(includesTestData: true));
+builder.Services.AddScoped<IAdminRepo, AdminRepoDB>();
 
 var app = builder.Build();
 
