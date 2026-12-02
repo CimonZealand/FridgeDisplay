@@ -527,3 +527,32 @@ h1:focus {
         height: 2.25rem;
     }
 }
+
+.alarm-stop-button {
+    background-color: #b42318;
+    border-color: #b42318;
+    color: #fff;
+    font-weight: 600;
+}
+
+.alarm-stop-button:hover:not(:disabled) {
+    background-color: #912018;
+    border-color: #912018;
+}
+
+.alarm-stop-button:focus-visible {
+    outline: 3px solid #f4a8a2;
+    outline-offset: 3px;
+}
+
+.alarm-silenced {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.6rem 0.9rem;
+    border: 1px solid #e8c766;
+    border-radius: 999px;
+    background-color: #fff8df;
+    color: #654f0b;
+    font-size: 0.9rem;
+    font-weight: 600;
+}
