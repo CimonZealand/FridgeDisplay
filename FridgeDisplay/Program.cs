@@ -3,13 +3,39 @@ using FridgeDisplay.Repositories;
 using Microsoft.EntityFrameworkCore;
 using FridgeDisplay.Models;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.IdentityModel.Tokens; 
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 
 builder.Services.AddControllers();
-builder.Services.AddAuthentication();
+var signingKey = builder.Configuration["DeviceJwt:SigningKey"]
+    ?? throw new InvalidOperationException("DeviceJwt:SigningKey mangler.");
+
+builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(options =>
+    {
+        options.MapInboundClaims = false;
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateIssuer = true,
+            ValidIssuer = "FridgeDisplay",
+            ValidateAudience = true,
+            ValidAudience = "FridgeDisplay.Measurements",
+            ValidateIssuerSigningKey = true,
+            IssuerSigningKey = new SymmetricSecurityKey(Convert.FromBase64String(signingKey)),
+            ValidAlgorithms = [SecurityAlgorithms.HmacSha256],
+            ValidateLifetime = true
+        };
+    });
+
+builder.Services.AddAuthorization(options =>
+{
+    options.AddPolicy("MeasurementDevice", policy =>
+        policy.RequireAuthenticatedUser().RequireClaim("sub", "fridge-pi-01"));
+}); builder.Services.AddAuthentication();
 
 // CORS - backenden skal give tilladelse til frontenden, fordi frontenden kører på en anden origin
 builder.Services.AddCors(options =>  // slår CORS-funktionen til i API'et
