@@ -46,20 +46,20 @@ else
 
 builder.Services.AddScoped<IIntervalRepo, IntervalRepoDB>(); // vi har ikke IntervalRepoDB endnu :) 
 
-//builder.Services.AddSingleton<IAdminRepo>(new AdminRepoList(includesTestData: true));
 builder.Services.AddScoped<IAdminRepo, AdminRepoDB>();
+builder.Services.AddScoped<LoginService>();
 
 var app = builder.Build();
 
 
-//oprettelse af admin, hvis der ikke allerede findes en.
+//oprettelse af admin , hvis der ikke allerede findes en
+//oprettelse af admin, hvis der ikke allerede findes en
 using (IServiceScope scope = app.Services.CreateScope())
 {
     IAdminRepo adminRepo = scope.ServiceProvider.GetRequiredService<IAdminRepo>();
     LoginService loginService = scope.ServiceProvider.GetRequiredService<LoginService>();
-    ILogger logger = scope.ServiceProvider.GetRequiredService<ILogger<Program>>();
 
-    AdminSeeder.Seed(adminRepo, loginService, builder.Configuration, logger);
+    AdminSeeder.Seed(adminRepo, loginService, builder.Configuration);
 }
 
 
