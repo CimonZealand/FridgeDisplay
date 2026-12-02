@@ -41,9 +41,9 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
         options.TokenValidationParameters = new TokenValidationParameters
         {
             ValidateIssuer = true,
-            ValidIssuer = "issuer",
+            ValidIssuer = issuer,
             ValidateAudience = true,
-            ValidAudience = "audience",
+            ValidAudience = audience,
             ValidateIssuerSigningKey = true,
             IssuerSigningKey = jwtKey,
             ValidAlgorithms = [SecurityAlgorithms.HmacSha256],
