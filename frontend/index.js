@@ -41,7 +41,8 @@ Vue.createApp({
             intervalSaveMessage: "",
             intervalRevision: 0,
             requestState: "loading",
-            pollTimer: null
+            pollTimer: null,
+            alarmSilenced: false
         };
     },
     computed: {
@@ -80,6 +81,7 @@ Vue.createApp({
                 timeZone: "Europe/Copenhagen"
             });
         },
+
         temperatureInterval() {
             return formatInterval(this.intervals?.minTemperature, this.intervals?.maxTemperature, "°C");
         },
@@ -128,6 +130,7 @@ Vue.createApp({
             return { level: "optimal", label: "Optimal" };
         }
     },
+
     mounted() {
         this.refreshDisplay();
         this.pollTimer = window.setInterval(() => this.refreshDisplay(), 10000);
@@ -135,7 +138,44 @@ Vue.createApp({
     beforeUnmount() {
         window.clearInterval(this.pollTimer);
     },
+
+    watch: {
+        "summaryStatus.level"(newLevel, oldLevel) {
+            if (newLevel === "alarm" && oldLevel !== "alarm") {
+                this.alarmSilenced = false;
+                this.startAlarmSound();
+            }
+            if (oldLevel === "alarm" && newLevel !== "alarm") {
+                this.stopAlarmSound ();
+                this.alarmSilenced = false;
+            }
+        }
+    },
+
     methods: {
+
+        startAlarmSound() {
+            const audio = this.$refs.alarmAudio;
+            if (!audio) return;
+
+            audio.play().catch(error => {
+                console.warn("Browseren kunne ikke afspille alarmlyden:", error);
+            });
+        },
+
+        stopAlarmSound() {
+            const audio = this.$refs.alarmAudio;
+            if (!audio) return;
+
+            audio.pause();
+            audio.currentTime = 0;
+        },
+
+        silenceAlarm(){
+            this.alarmSilenced = true;
+            this.stopAlarmSound();
+        },
+
         openIntervalEditor() {
             if (!this.intervals || this.intervalSaving) return;
 

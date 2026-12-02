@@ -1,13 +1,13 @@
 ﻿using System;
 using FridgeDisplay.Models;
 using FridgeDisplay.Repositories;
-namespace TestingGround
+namespace TestingGround.TestRepositories
 {
-    public class UnitTest1
+    public class MeasurementRepoListTests
     {
 
         private readonly IMeasurementRepo _repo;
-        public UnitTest1()
+        public MeasurementRepoListTests()
         {
             _repo = new MeasurementsRepoList();
         }
