@@ -53,7 +53,6 @@ var app = builder.Build();
 
 
 //oprettelse af admin , hvis der ikke allerede findes en
-//oprettelse af admin, hvis der ikke allerede findes en
 using (IServiceScope scope = app.Services.CreateScope())
 {
     IAdminRepo adminRepo = scope.ServiceProvider.GetRequiredService<IAdminRepo>();
