@@ -1,8 +1,9 @@
 using FridgeAid.Api.Data;
-using FridgeDisplay.Repositories;
-using Microsoft.EntityFrameworkCore;
 using FridgeDisplay.Models;
+using FridgeDisplay.Repositories;
+using FridgeDisplay.Services;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -45,30 +46,21 @@ else
 
 builder.Services.AddScoped<IIntervalRepo, IntervalRepoDB>(); // vi har ikke IntervalRepoDB endnu :) 
 
-//builder.Services.AddScoped<IAdminRepo, AdminRepoDB>();  //login til admin 
+builder.Services.AddSingleton<IAdminRepo>(new AdminRepoList(includesTestData: true));
+builder.Services.AddScoped<LoginService>();
 
 var app = builder.Build();
 
-// ----------Opretter admin-brugeren én gang, hvis den ikke findes i databasen----------
-//using (IServiceScope scope = app.Services.CreateScope())
-//{
-//    FridgeAidDbContext context = scope.ServiceProvider.GetRequiredService<FridgeAidDbContext>();
 
-//    if (!context.Admins.Any())
-//    {
-//        string? adminPassword = builder.Configuration["AdminPassword"];
+//oprettelse af admin, hvis der ikke allerede findes en.
+using (IServiceScope scope = app.Services.CreateScope())
+{
+    IAdminRepo adminRepo = scope.ServiceProvider.GetRequiredService<IAdminRepo>();
+    LoginService loginService = scope.ServiceProvider.GetRequiredService<LoginService>();
+    ILogger logger = scope.ServiceProvider.GetRequiredService<ILogger<Program>>();
 
-//        if (!string.IsNullOrEmpty(adminPassword))
-//        {
-//            Admin admin = new Admin { UserName = "admin" };
-//            PasswordHasher<Admin> hasher = new PasswordHasher<Admin>();
-//            admin.PasswordHash = hasher.HashPassword(admin, adminPassword);
-
-//            context.Admins.Add(admin);
-//            context.SaveChanges();
-//        }
-//    }
-//}
+    AdminSeeder.Seed(adminRepo, loginService, builder.Configuration, logger);
+}
 
 
 
