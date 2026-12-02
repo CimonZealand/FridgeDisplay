@@ -30,6 +30,7 @@ namespace FridgeDisplay.Controllers
 
 
         [HttpPost]
+        [Authorize(Policy = "MeasurementDevice")]
         [ProducesResponseType(StatusCodes.Status201Created)]
         public ActionResult<Measurement> Post([FromBody] Measurement value)
         {
