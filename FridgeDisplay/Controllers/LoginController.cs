@@ -1,24 +1,26 @@
 ﻿using FridgeDisplay.Models;
-using FridgeDisplay.Repositories;
+using FridgeDisplay.Services;
 using Microsoft.AspNetCore.Mvc;
 
 namespace FridgeDisplay.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-    public class AdminController : ControllerBase
+    public class LoginController : ControllerBase
     {
-        private readonly IAdminRepo _repo;
+        private readonly LoginService _loginService;
 
-        public AdminController(IAdminRepo repo)
+        public LoginController(LoginService loginService)
         {
-            _repo = repo;
+            _loginService = loginService;
         }
 
         [HttpPost("login")]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         public IActionResult Login([FromBody] LoginRequest request)
         {
-            Admin? admin = _repo.Login(request.UserName, request.Password);
+            Admin? admin = _loginService.Login(request.UserName, request.Password);
 
             if (admin == null)
             {
@@ -29,6 +31,9 @@ namespace FridgeDisplay.Controllers
         }
 
         [HttpPut("password")]
+        [ProducesResponseType(StatusCodes.Status204NoContent)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         public IActionResult ChangePassword([FromBody] ChangePasswordRequest request)
         {
             if (request.NewPassword.Length < 8)
@@ -36,7 +41,7 @@ namespace FridgeDisplay.Controllers
                 return BadRequest("Den nye adgangskode skal være mindst 8 tegn");
             }
 
-            bool changed = _repo.ChangePassword(request.UserName, request.OldPassword, request.NewPassword);
+            bool changed = _loginService.ChangePassword(request.UserName, request.OldPassword, request.NewPassword);
 
             if (!changed)
             {

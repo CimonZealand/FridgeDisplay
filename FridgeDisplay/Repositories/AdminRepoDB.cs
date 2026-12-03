@@ -1,51 +1,33 @@
 ﻿using FridgeAid.Api.Data;
 using FridgeDisplay.Models;
-using Microsoft.AspNetCore.Identity;
 
 namespace FridgeDisplay.Repositories
 {
     public class AdminRepoDB : IAdminRepo
     {
         private readonly FridgeAidDbContext _context;
-        private readonly PasswordHasher<Admin> _hasher = new PasswordHasher<Admin>();
 
         public AdminRepoDB(FridgeAidDbContext context)
         {
             _context = context;
         }
 
-        public Admin? Login(string userName, string password)
+        public Admin? GetByUserName(string userName)
         {
-            Admin? admin = _context.Admins.FirstOrDefault(a => a.UserName == userName);
+            return _context.Admins.FirstOrDefault(a => a.UserName == userName);
+        }
 
-            if (admin == null || admin.PasswordHash == null)
-            {
-                return null;
-            }
-
-            PasswordVerificationResult result =
-                _hasher.VerifyHashedPassword(admin, admin.PasswordHash, password);
-
-            if (result == PasswordVerificationResult.Failed)
-            {
-                return null;
-            }
-
+        public Admin Add(Admin admin)
+        {
+            _context.Admins.Add(admin);
+            _context.SaveChanges();
             return admin;
         }
 
-        public bool ChangePassword(string userName, string oldPassword, string newPassword)
+        public void Update(Admin admin)
         {
-            Admin? admin = Login(userName, oldPassword);
-
-            if (admin == null)
-            {
-                return false;
-            }
-
-            admin.PasswordHash = _hasher.HashPassword(admin, newPassword);
+            _context.Admins.Update(admin);
             _context.SaveChanges();
-            return true;
         }
     }
 }

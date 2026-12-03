@@ -4,7 +4,8 @@ namespace FridgeDisplay.Repositories
 {
     public interface IAdminRepo
     {
-        public Admin? Login(string userName, string password);
-        public bool ChangePassword(string userName, string oldPassword, string newPassword);
+        public Admin? GetByUserName(string userName);
+        public Admin Add(Admin admin);
+        public void Update(Admin admin);
     }
 }
