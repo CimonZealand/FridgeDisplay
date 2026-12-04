@@ -1,6 +1,8 @@
 const apiBaseUrl = document.getElementById("app").dataset.apiBaseUrl;
 const latestMeasurementUrl = new URL("/api/measurements/latest", apiBaseUrl).href;
 const intervalUrl = new URL("/api/interval", apiBaseUrl).href;
+const loginUrl = new URL("/api/login/login", apiBaseUrl).href;
+const resetIntervalUrl = new URL("/api/interval/reset", apiBaseUrl).href;
 
 function getReadingStatus(value, minimum, maximum, warningMargin) {
     if (!Number.isFinite(value)) {
@@ -42,7 +44,13 @@ Vue.createApp({
             intervalRevision: 0,
             requestState: "loading",
             pollTimer: null,
-            alarmSilenced: false
+            alarmSilenced: false,
+            alarmSilenced: false,
+            isAdmin: false,
+            adminToken: null,
+            loginOpen: false,
+            loginForm: { userName: "", password: "" }
+
         };
     },
     computed: {
@@ -146,7 +154,7 @@ Vue.createApp({
                 this.startAlarmSound();
             }
             if (oldLevel === "alarm" && newLevel !== "alarm") {
-                this.stopAlarmSound ();
+                this.stopAlarmSound();
                 this.alarmSilenced = false;
             }
         }
@@ -171,10 +179,47 @@ Vue.createApp({
             audio.currentTime = 0;
         },
 
-        silenceAlarm(){
+        silenceAlarm() {
             this.alarmSilenced = true;
             this.stopAlarmSound();
         },
+
+        openLogin() {
+            this.loginForm = { userName: "", password: "" };
+            this.loginOpen = true;
+        },
+        closeLogin() {
+            this.loginOpen = false;
+        },
+        async login() {
+            try {
+                const response = await axios.post(loginUrl, this.loginForm);
+                this.adminToken = response.data.access_token;
+                this.isAdmin = true;
+                this.loginOpen = false;
+            } catch {
+                this.loginForm.password = "";
+            }
+        },
+        logout() {
+            this.isAdmin = false;
+            this.adminToken = null;
+            this.intervalDraft = null;
+        },
+        async resetIntervals() {
+            try {
+                const { data } = await axios.post(resetIntervalUrl, null, {
+                    headers: { Authorization: `Bearer ${this.adminToken}` }
+                });
+                this.intervalRevision++;
+                this.intervals = data;
+            } catch (error) {
+                if (error.response?.status === 401) {
+                    this.logout();
+                }
+            }
+        },
+
 
         openIntervalEditor() {
             if (!this.intervals || this.intervalSaving) return;
@@ -207,13 +252,20 @@ Vue.createApp({
                 const { data } = await axios.put(intervalUrl, {
                     id: this.intervals?.id ?? 0,
                     ...this.intervalDraft
-                }, { timeout: 5000 });
+                }, {
+                    timeout: 5000,
+                    headers: { Authorization: `Bearer ${this.adminToken}` }
+                });
 
                 this.intervalRevision++;
                 this.intervals = data;
                 this.closeIntervalEditor();
                 this.intervalSaveMessage = "Grænserne er gemt.";
             } catch (error) {
+                if (error.response?.status === 401) {
+                    this.logout();
+                    return;
+                }
                 const message = error.response?.data;
                 this.intervalSaveMessage = typeof message === "string" && message
                     ? message
