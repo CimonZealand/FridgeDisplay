@@ -1,6 +1,8 @@
 const apiBaseUrl = document.getElementById("app").dataset.apiBaseUrl;
 const latestMeasurementUrl = new URL("/api/measurements/latest", apiBaseUrl).href;
 const intervalUrl = new URL("/api/interval", apiBaseUrl).href;
+const loginUrl = new URL("/api/login/login", apiBaseUrl).href;
+const resetIntervalUrl = new URL("/api/interval/reset", apiBaseUrl).href;
 
 function getReadingStatus(value, minimum, maximum, warningMargin) {
     if (!Number.isFinite(value)) {
@@ -42,6 +44,12 @@ Vue.createApp({
             intervalRevision: 0,
             requestState: "loading",
             pollTimer: null,
+            alarmSilenced: false,
+            isAdmin: false,
+            adminToken: null,
+            loginOpen: false,
+            loginForm: { userName: "", password: "" },
+            sessionTimer: null,
 
             // De tre nedenstående værdier gemmer alarmens tilstand
             alarmSilenced: false,
@@ -153,7 +161,7 @@ Vue.createApp({
             }
             // Når status går ud af alarm, stopper vi alarmlyden og nulstiller snooze-tilstanden.
             if (oldLevel === "alarm" && newLevel !== "alarm") {
-                this.stopAlarmSound ();
+                this.stopAlarmSound();
                 this.alarmSilenced = false;
                 this.alarmSnoozed = false;
                 window.clearTimeout(this.alarmSnoozeTimer);
@@ -180,10 +188,57 @@ Vue.createApp({
             audio.currentTime = 0;
         },
 
-        silenceAlarm(){
+        silenceAlarm() {
             this.alarmSilenced = true;
             this.stopAlarmSound();
         },
+
+        openLogin() {
+            this.loginForm = { userName: "", password: "" };
+            this.loginOpen = true;
+        },
+        closeLogin() {
+            this.loginOpen = false;
+        },
+        async login() {
+            try {
+                const response = await axios.post(loginUrl, this.loginForm);
+                this.adminToken = response.data.access_token;
+                this.isAdmin = true;
+                this.loginOpen = false;
+                this.intervalSaveMessage = "Du er nu logget ind.";
+                this.sessionTimer = window.setTimeout(() => this.sessionExpired(), 30 * 60 * 1000);
+            } catch {
+                this.loginForm.password = "";
+            }
+        },
+        logout() {
+            window.clearTimeout(this.sessionTimer);
+            this.isAdmin = false;
+            this.adminToken = null;
+            this.intervalDraft = null;
+
+        },
+
+        sessionExpired() {
+            this.logout();
+            this.intervalSaveMessage = "Din session er udløbet. Log ind igen.";
+        },
+
+        async resetIntervals() {
+            try {
+                const { data } = await axios.post(resetIntervalUrl, null, {
+                    headers: { Authorization: `Bearer ${this.adminToken}` }
+                });
+                this.intervalRevision++;
+                this.intervals = data;
+            } catch (error) {
+                if (error.response?.status === 401) {
+                    this.sessionExpired();
+                }
+            }
+        },
+
 
         // Stopper lyden for den aktuelle alarm og annullerer en eventuel pause-timer. 
         // Alarmstatus vises stadig. Lyden kan genstarte, når status først forlader alarm og 
@@ -248,13 +303,20 @@ Vue.createApp({
                 const { data } = await axios.put(intervalUrl, {
                     id: this.intervals?.id ?? 0,
                     ...this.intervalDraft
-                }, { timeout: 5000 });
+                }, {
+                    timeout: 5000,
+                    headers: { Authorization: `Bearer ${this.adminToken}` }
+                });
 
                 this.intervalRevision++;
                 this.intervals = data;
                 this.closeIntervalEditor();
                 this.intervalSaveMessage = "Grænserne er gemt.";
             } catch (error) {
+                if (error.response?.status === 401) {
+                    this.sessionExpired();
+                    return;
+                }
                 const message = error.response?.data;
                 this.intervalSaveMessage = typeof message === "string" && message
                     ? message
