@@ -7,9 +7,13 @@
     --divider: #dce7e2;
     --panel: #fff;
     --optimal: #116447;
-    --warning: #4f4a00;
-    --warning-accent: #faf737;
+    --warning: #171717;
+    --warning-accent: #ffcd1a;
     --alarm: #a92631;
+    --alarm-surface: #790e24;
+    --alarm-raised: #6d1524;
+    --alarm-deep: #600b1e;
+    --alarm-ink: #331018;
 }
 
 * {
@@ -45,6 +49,15 @@ input {
     background: var(--panel);
     box-shadow: 0 1.1rem 2.6rem #1b443016;
     --screen-padding: clamp(1rem, 3vw, 2rem);
+}
+
+.display-shell[data-status="alarm"] {
+    --panel: var(--alarm-surface);
+    --muted: #fff0f2;
+    --divider: #cf798b;
+    --status-edge: #f392a1;
+    color: #fff;
+    box-shadow: 0 1.1rem 2.6rem #41051270;
 }
 
 .display-footer {
@@ -175,10 +188,8 @@ h1:focus {
 }
 
 [data-status="alarm"] {
-    --status-ink: var(--alarm);
-    --status-soft: #fcebec;
-    --status-edge: #ce5963;
-    --status-dot: #bd2d3b;
+    --status-ink: var(--alarm-ink);
+    --status-soft: #fff;
 }
 
 [data-status="neutral"],
@@ -226,6 +237,76 @@ h1:focus {
     font-weight: 720;
 }
 
+.warning-symbol {
+    position: relative;
+    display: inline-block;
+    flex: none;
+    width: var(--warning-symbol-size, 1rem);
+    aspect-ratio: 24 / 22;
+    background: var(--warning);
+    clip-path: polygon(46% 4%, 50% 1%, 54% 4%, 98% 86%, 100% 92%, 98% 98%, 2% 98%, 0 92%, 2% 86%);
+}
+
+.warning-symbol::before,
+.warning-symbol::after {
+    position: absolute;
+    inset: 0;
+    content: "";
+}
+
+.warning-symbol::before {
+    background: var(--warning-accent);
+    clip-path: polygon(50% 16%, 90% 87%, 10% 87%);
+}
+
+.warning-symbol::after {
+    background:
+        linear-gradient(var(--warning), var(--warning)) center 54% / 12% 26% no-repeat,
+        radial-gradient(circle closest-side, var(--warning) 90%, transparent) center 80% / 13% 14% no-repeat;
+}
+
+.alarm-symbol {
+    position: relative;
+    display: inline-block;
+    flex: none;
+    width: var(--alarm-symbol-size, 1.15rem);
+    aspect-ratio: 1;
+    background: var(--alarm-symbol-fill, #c51d37);
+    clip-path: polygon(29% 0, 71% 0, 100% 29%, 100% 71%, 71% 100%, 29% 100%, 0 71%, 0 29%);
+}
+
+.alarm-symbol::after {
+    position: absolute;
+    inset: 0;
+    background:
+        linear-gradient(var(--alarm-mark, #fff), var(--alarm-mark, #fff)) center 39% / 15% 34% no-repeat,
+        radial-gradient(circle closest-side, var(--alarm-mark, #fff) 90%, transparent) center 76% / 18% 18% no-repeat;
+    content: "";
+}
+
+.status-check {
+    display: inline-block;
+    flex: none;
+    width: .68rem;
+    height: .4rem;
+    border-bottom: 2px solid currentColor;
+    border-left: 2px solid currentColor;
+    transform: translateY(-.08rem) rotate(-45deg);
+}
+
+.warning-symbol,
+.alarm-symbol {
+    forced-color-adjust: none;
+}
+
+.monitor-status .warning-symbol {
+    --warning-symbol-size: 1.15rem;
+}
+
+.display-shell[data-status="warning"] .monitor-status .status-label {
+    box-shadow: inset 0 0 0 1px var(--warning);
+}
+
 .status-dot {
     display: inline-block;
     flex: none;
@@ -242,11 +323,53 @@ h1:focus {
 }
 
 .reading {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
+    display: grid;
+    align-content: center;
+    grid-template-columns: minmax(0, 1fr);
     min-width: 0;
     padding: clamp(1.05rem, 4vh, 2.35rem) var(--screen-padding);
+}
+
+.reading:is([data-status="warning"], [data-status="alarm"]) {
+    align-items: center;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: clamp(.55rem, 1.3vw, 1.2rem);
+}
+
+.reading-content {
+    min-width: 0;
+}
+
+.reading-signal {
+    display: grid;
+    place-items: center;
+    width: clamp(2.9rem, 11vw, 8rem);
+    aspect-ratio: 1;
+    border: 2px solid var(--signal-ring, #fff);
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 .45rem 1.2rem #27061220;
+    --warning-symbol-size: 64%;
+    --alarm-symbol-size: 62%;
+}
+
+.reading[data-status="warning"] .reading-signal {
+    --signal-ring: var(--warning-accent);
+}
+
+.reading-signal .warning-symbol {
+    margin-top: -.12em;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .reading-signal {
+        animation: reading-signal-float 1.2s ease-in-out 3;
+    }
+}
+
+@keyframes reading-signal-float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-.45rem); }
 }
 
 .reading + .reading {
@@ -271,6 +394,7 @@ h1:focus {
     color: var(--status-ink, var(--muted));
 }
 
+
 .reading-value {
     display: flex;
     align-items: baseline;
@@ -283,11 +407,8 @@ h1:focus {
 
 .reading[data-status="warning"] .reading-value {
     color: var(--warning-accent);
-    text-shadow:
-        -1px 0 var(--warning),
-        1px 0 var(--warning),
-        0 -1px var(--warning),
-        0 1px var(--warning);
+    -webkit-text-stroke: 2px var(--warning);
+    paint-order: stroke fill;
 }
 
 .reading-number {
@@ -350,11 +471,6 @@ h1:focus {
 .status-key li {
     color: var(--status-ink);
     font-weight: 650;
-}
-
-.status-key li[data-status="warning"] .status-dot {
-    background: var(--warning-accent);
-    border: 1px solid var(--warning);
 }
 
 .interval-editor {
@@ -528,31 +644,96 @@ h1:focus {
     }
 }
 
-.alarm-stop-button {
-    background-color: #b42318;
-    border-color: #b42318;
+.display-shell[data-status="alarm"] .monitor-summary {
+    background: var(--alarm-raised);
+}
+
+.display-shell[data-status="alarm"] .monitor-status .status-label {
+    --alarm-symbol-size: 1.55rem;
+    padding: .38rem .8rem;
+    border-radius: .55rem;
+    font-size: 1.12rem;
+}
+
+.display-shell[data-status="alarm"] .monitor-buttons {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+}
+
+.display-shell[data-status="alarm"] .reading[data-status="alarm"] {
+    background: var(--alarm-deep);
+    box-shadow: inset .3rem 0 #fff;
+}
+
+.display-shell[data-status="alarm"] .reading[data-status="alarm"] .status-label {
+    border-radius: .4rem;
+}
+
+.display-shell[data-status="alarm"] .reading[data-status="optimal"] .status-label {
+    color: #124b38;
+}
+
+.display-shell[data-status="alarm"] .reading[data-status="neutral"] {
+    --status-ink: #31453f;
+}
+
+.display-shell[data-status="alarm"] .reading-value {
     color: #fff;
-    font-weight: 600;
+}
+
+.display-shell[data-status="alarm"] .reading[data-status="warning"] .reading-value {
+    color: var(--warning-accent);
+    -webkit-text-stroke: 0;
+}
+
+.display-shell[data-status="alarm"] .demo-label,
+.display-shell[data-status="alarm"] .save-notice,
+.display-shell[data-status="alarm"] .reading-detail strong,
+.display-shell[data-status="alarm"] .last-reading strong,
+.display-shell[data-status="alarm"] .status-key li,
+.display-shell[data-status="alarm"] .interval-fields legend,
+.display-shell[data-status="alarm"] .editor-message {
+    color: #fff;
+}
+
+.display-shell[data-status="alarm"] .status-key .alarm-symbol {
+    --alarm-symbol-fill: #ff7b88;
+    --alarm-mark: var(--alarm-ink);
+}
+
+.display-shell[data-status="alarm"] .interval-fields fieldset {
+    border-color: var(--divider);
+    background: var(--alarm-raised);
+}
+
+.display-shell[data-status="alarm"] .admin-button:focus-visible,
+.display-shell[data-status="alarm"] .interval-pair input:focus-visible {
+    outline-color: #fff;
+}
+
+.display-shell[data-status="alarm"] .primary-button,
+.alarm-stop-button {
+    border-color: #fff;
+    background: #fff;
+    color: var(--alarm-ink);
 }
 
 .alarm-stop-button:hover:not(:disabled) {
-    background-color: #912018;
-    border-color: #912018;
-}
-
-.alarm-stop-button:focus-visible {
-    outline: 3px solid #f4a8a2;
-    outline-offset: 3px;
+    background: #fff0f2;
 }
 
 .alarm-silenced {
     display: inline-flex;
     align-items: center;
-    padding: 0.6rem 0.9rem;
-    border: 1px solid #e8c766;
-    border-radius: 999px;
-    background-color: #fff8df;
-    color: #654f0b;
-    font-size: 0.9rem;
-    font-weight: 600;
+    border-color: var(--divider);
+    background: transparent;
+    color: #fff;
+}
+
+@media (forced-colors: active) {
+    .alarm-symbol,
+    .display-shell[data-status="alarm"] .status-key .alarm-symbol {
+        --alarm-symbol-fill: CanvasText;
+        --alarm-mark: Canvas;
+    }
 }
