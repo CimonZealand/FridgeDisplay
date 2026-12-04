@@ -49,7 +49,8 @@ Vue.createApp({
             isAdmin: false,
             adminToken: null,
             loginOpen: false,
-            loginForm: { userName: "", password: "" }
+            loginForm: { userName: "", password: "" },
+            sessionTimer: null
 
         };
     },
@@ -197,15 +198,24 @@ Vue.createApp({
                 this.adminToken = response.data.access_token;
                 this.isAdmin = true;
                 this.loginOpen = false;
+                this.sessionTimer = window.setTimeout(() => this.sessionExpired(), 30 * 60 * 1000);
             } catch {
                 this.loginForm.password = "";
             }
         },
         logout() {
+            window.clearTimeout(this.sessionTimer);
             this.isAdmin = false;
             this.adminToken = null;
             this.intervalDraft = null;
+
         },
+
+        sessionExpired() {
+            this.logout();
+            this.intervalSaveMessage = "Din session er udløbet. Log ind igen.";
+        },
+
         async resetIntervals() {
             try {
                 const { data } = await axios.post(resetIntervalUrl, null, {
