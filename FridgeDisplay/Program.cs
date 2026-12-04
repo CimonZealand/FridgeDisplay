@@ -59,6 +59,30 @@ builder.Services.AddAuthorization(options =>
         policy.RequireAuthenticatedUser().RequireClaim("sub", deviceId)); 
 });
 
+var adminSigningKey = builder.Configuration["AdminJwt:SigningKey"]
+    ?? throw new InvalidOperationException("AdminJwt:SigningKey mangler.");
+var adminJwtKey = new SymmetricSecurityKey(Convert.FromBase64String(adminSigningKey));
+
+builder.Services.AddSingleton(new AdminTokenService(adminJwtKey));
+
+builder.Services.AddAuthentication()
+    .AddJwtBearer(AdminTokenService.Scheme, options =>
+    {
+        options.MapInboundClaims = false;
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateIssuer = true,
+            ValidIssuer = AdminTokenService.Issuer,
+            ValidateAudience = true,
+            ValidAudience = AdminTokenService.Audience,
+            ValidateIssuerSigningKey = true,
+            IssuerSigningKey = adminJwtKey,
+            ValidAlgorithms = [SecurityAlgorithms.HmacSha256],
+            ValidateLifetime = true,
+            RoleClaimType = "role"
+        };
+    });
+
 // CORS - backenden skal give tilladelse til frontenden, fordi frontenden kører på en anden origin
 builder.Services.AddCors(options =>  // slår CORS-funktionen til i API'et
 {

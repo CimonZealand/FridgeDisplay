@@ -1,5 +1,6 @@
 ﻿using FridgeDisplay.Models;
 using FridgeDisplay.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace FridgeDisplay.Controllers
@@ -9,10 +10,12 @@ namespace FridgeDisplay.Controllers
     public class LoginController : ControllerBase
     {
         private readonly LoginService _loginService;
+        private readonly AdminTokenService _tokens;
 
-        public LoginController(LoginService loginService)
+        public LoginController(LoginService loginService, AdminTokenService tokens)
         {
             _loginService = loginService;
+            _tokens = tokens;
         }
 
         [HttpPost("login")]
@@ -27,10 +30,11 @@ namespace FridgeDisplay.Controllers
                 return Unauthorized("Forkert brugernavn eller adgangskode");
             }
 
-            return Ok();
+            return Ok(new { access_token = _tokens.CreateToken(admin) }); 
         }
 
         [HttpPut("password")]
+        [Authorize(Roles = "Admin", AuthenticationSchemes = "AdminBearer")]
         [ProducesResponseType(StatusCodes.Status204NoContent)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
