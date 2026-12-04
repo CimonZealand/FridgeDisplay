@@ -68,12 +68,7 @@ Vue.createApp({
             return this.measurement?.humidity;
         },
         measurementSource() {
-            const isTestData = this.measurement?.isTestData;
-            if (typeof isTestData !== "boolean") {
-                return null;
-            }
-
-            return isTestData ? "Testdata" : "Måledata";
+            return this.measurement?.isTestData === true ? "Testdata" : null;
         },
         lastMeasurementTime() {
             if (!this.measurement) {
@@ -151,6 +146,14 @@ Vue.createApp({
 }
     },
     mounted() {
+        const savedToken = sessionStorage.getItem("adminToken");
+        const expires = Number(sessionStorage.getItem("adminExpires"));
+
+        if (savedToken && expires > Date.now()) {
+            this.adminToken = savedToken;
+            this.isAdmin = true;
+            this.sessionTimer = window.setTimeout(() => this.sessionExpired(), expires - Date.now());
+        }
         this.refreshDisplay();
         this.pollTimer = window.setInterval(() => this.refreshDisplay(), 10000);
     },
@@ -214,9 +217,11 @@ Vue.createApp({
             try {
                 const response = await axios.post(loginUrl, this.loginForm);
                 this.adminToken = response.data.access_token;
+                sessionStorage.setItem("adminToken", this.adminToken);
+                sessionStorage.setItem("adminExpires", Date.now() + 30 * 60 * 1000);
                 this.isAdmin = true;
                 this.loginOpen = false;
-                this.intervalSaveMessage = "Du er nu logget ind.";
+                this.intervalSaveMessage = "";
                 this.sessionTimer = window.setTimeout(() => this.sessionExpired(), 30 * 60 * 1000);
             } catch {
                 this.loginForm.password = "";
@@ -227,6 +232,8 @@ Vue.createApp({
             this.isAdmin = false;
             this.adminToken = null;
             this.intervalDraft = null;
+            sessionStorage.removeItem("adminToken");
+            sessionStorage.removeItem("adminExpires");
 
         },
 
