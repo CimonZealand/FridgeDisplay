@@ -100,95 +100,76 @@
 
                                 <!-- Den ydre v-if viser kun alarmkontrollerne, mens status er alarm -->
                                 <div v-if="summaryStatus.level === 'alarm'" class="alarm-controls">
-                                    <button
-                                    v-if="!alarmSnoozed && !alarmSilenced"
-                                    class="admin-button alarm-stop-button"
-                                    type="button"
-                                    @click="snoozeAlarm">
-                                    Pause alarm i 5 minutter
-                                </button>
+                                    <div class="alarm-actions">
+                                        <button v-if="!alarmSilenced" class="admin-button alarm-pause-button"
+                                            :class="{ 'is-snoozed': alarmSnoozed }" type="button" @click="snoozeAlarm">
+                                            Pause alarm i 5 minutter
+                                        </button>
 
-                                <button
-                                v-if="!alarmSilenced"
-                                class="admin-button alarm-stop-button"
-                                type="button"
-                                @click="stopAlarmForCurrentIncident">
-                                Stop alarmlyden
-                                </button>
+                                        <button v-if="!alarmSilenced" class="admin-button alarm-stop-button"
+                                            type="button" @click="stopAlarmForCurrentIncident">
+                                            Stop alarmlyden
+                                        </button>
+                                    </div>
 
-                                <span v-if="alarmSnoozed" class="alarm-silenced" role="status">
-                                    Lyden genoptages om 5 minutter
-                                </span>
-
-                                <span v-else-if="alarmSilenced" class="alarm-silenced" role="status">
-                                    Lyden er stoppet, indtil alarmen ophører
-                                </span>
-                            </div>
-                                <!-- <button
-                                    v-if="summaryStatus.level === 'alarm' && !alarmSilenced"
-                                    class="admin-button alarm-stop-button"
-                                    type="button"
-                                    @click="silenceAlarm">
-                                    Stop alarmlyd
-                                </button>
-
-                                <span v-else-if="summaryStatus.level === 'alarm' && alarmSilenced" 
-                                    class="admin-button alarm-silenced" 
-                                    role="status">
-                                    Alarmen er slået fra
-                                </span> -->
-
+                                    <div v-if="alarmSnoozed" class="alarm-countdown" role="timer" aria-live="off">
+                                        <strong>{{ alarmSnoozeCountdown }}</strong>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                     </div>
-                    <div class="readings">
-                        <section class="reading" :data-status="temperatureStatus.level"
-                            aria-labelledby="temperature-heading">
-                            <div class="reading-heading">
-                                <span class="reading-icon" aria-hidden="true">
-                                    <span class="icon icon-thermometer"></span>
-                                </span>
-                                <h2 id="temperature-heading">Temperatur</h2>
-                            </div>
-                            <p class="reading-value">
-                                <span class="reading-number" v-text="Number.isFinite(temperature)
+
+
+                        <div class="readings">
+                            <section class="reading" :data-status="temperatureStatus.level"
+                                aria-labelledby="temperature-heading">
+                                <div class="reading-heading">
+                                    <span class="reading-icon" aria-hidden="true">
+                                        <span class="icon icon-thermometer"></span>
+                                    </span>
+                                    <h2 id="temperature-heading">Temperatur</h2>
+                                </div>
+                                <p class="reading-value">
+                                    <span class="reading-number" v-text="Number.isFinite(temperature)
                                     ? temperature.toLocaleString('da-DK', { minimumFractionDigits: 1, maximumFractionDigits: 1 })
                                     : '—'">—</span>
-                                <span class="reading-unit">°C</span>
-                            </p>
-                            <p class="reading-detail">
-                                <span class="status-label">
-                                    <span class="status-dot" aria-hidden="true"></span>
-                                    <span v-text="temperatureStatus.label">Afventer</span>
-                                </span>
-                                <span v-if="temperatureInterval">Optimalt interval <strong
-                                        v-text="temperatureInterval"></strong></span>
-                            </p>
-                        </section>
+                                    <span class="reading-unit">°C</span>
+                                </p>
+                                <p class="reading-detail">
+                                    <span class="status-label">
+                                        <span class="status-dot" aria-hidden="true"></span>
+                                        <span v-text="temperatureStatus.label">Afventer</span>
+                                    </span>
+                                    <span v-if="temperatureInterval">Optimalt interval <strong
+                                            v-text="temperatureInterval"></strong></span>
+                                </p>
+                            </section>
 
-                        <section class="reading" :data-status="humidityStatus.level" aria-labelledby="humidity-heading">
-                            <div class="reading-heading">
-                                <span class="reading-icon" aria-hidden="true">
-                                    <span class="icon icon-droplet"></span>
-                                </span>
-                                <h2 id="humidity-heading">Luftfugtighed</h2>
-                            </div>
-                            <p class="reading-value">
-                                <span class="reading-number" v-text="Number.isFinite(humidity)
+                            <section class="reading" :data-status="humidityStatus.level"
+                                aria-labelledby="humidity-heading">
+                                <div class="reading-heading">
+                                    <span class="reading-icon" aria-hidden="true">
+                                        <span class="icon icon-droplet"></span>
+                                    </span>
+                                    <h2 id="humidity-heading">Luftfugtighed</h2>
+                                </div>
+                                <p class="reading-value">
+                                    <span class="reading-number" v-text="Number.isFinite(humidity)
                                     ? humidity.toLocaleString('da-DK', { maximumFractionDigits: 1 })
                                     : '—'">—</span>
-                                <span class="reading-unit">%</span>
-                            </p>
-                            <p class="reading-detail">
-                                <span class="status-label">
-                                    <span class="status-dot" aria-hidden="true"></span>
-                                    <span v-text="humidityStatus.label">Afventer</span>
-                                </span>
-                                <span v-if="humidityInterval">Optimalt interval <strong
-                                        v-text="humidityInterval"></strong></span>
-                            </p>
-                        </section>
-                    </div>
+                                    <span class="reading-unit">%</span>
+                                </p>
+                                <p class="reading-detail">
+                                    <span class="status-label">
+                                        <span class="status-dot" aria-hidden="true"></span>
+                                        <span v-text="humidityStatus.label">Afventer</span>
+                                    </span>
+                                    <span v-if="humidityInterval">Optimalt interval <strong
+                                            v-text="humidityInterval"></strong></span>
+                                </p>
+                            </section>
+                        </div>
                 </section>
             </div>
 

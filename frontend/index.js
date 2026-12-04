@@ -54,7 +54,8 @@ Vue.createApp({
             // De tre nedenstående værdier gemmer alarmens tilstand
             alarmSilenced: false,
             alarmSnoozed: false,
-            alarmSnoozeTimer: null
+            alarmSnoozeTimer: null,
+            alarmSnoozeSecondsRemaining: 0
         };
     },
     computed: {
@@ -139,7 +140,13 @@ Vue.createApp({
             }
 
             return { level: "optimal", label: "Optimal" };
-        }
+        },
+        alarmSnoozeCountdown() {
+    const minutes = Math.floor(this.alarmSnoozeSecondsRemaining / 60);
+    const seconds = this.alarmSnoozeSecondsRemaining % 60;
+
+    return `${minutes}:${String(seconds).padStart(2, "0")}`;
+}
     },
     mounted() {
         this.refreshDisplay();
@@ -253,24 +260,35 @@ Vue.createApp({
 
         // Stopper lyden for den aktuelle alarm i 5 minutter. 
         // Hvis alarmen stadig er aktiv efter 5 minutter, genstarter lyden.
-        snoozeAlarm(){
-            if(this.summaryStatus.level !== "alarm" || this.alarmSilenced) return;
+       snoozeAlarm() {
+    if (this.summaryStatus.level !== "alarm" || this.alarmSilenced) return;
 
-            this.alarmSnoozed = true;
-            this.stopAlarmSound();
+    // Et nyt klik nulstiller nedtællingen til fem minutter.
+    window.clearInterval(this.alarmSnoozeTimer);
 
-            window.clearTimeout(this.alarmSnoozeTimer);
-            this.alarmSnoozeTimer = window.setTimeout(() => {
-                this.alarmSnoozed = false;
-                this.alarmSnoozeTimer = null;
+    this.alarmSnoozed = true;
+    this.alarmSnoozeSecondsRemaining = 5 * 1;
+    this.stopAlarmSound();
 
-                if (this.summaryStatus.level === "alarm" && !this.alarmSilenced) {
-                    this.startAlarmSound();
-                }
-                
-                // Denne linje svarer til 5 sekunder i millisekunder for testning
-            }, 1 * 5 * 1000)
-        },
+    this.alarmSnoozeTimer = window.setInterval(() => {
+        this.alarmSnoozeSecondsRemaining--;
+
+        if (this.alarmSnoozeSecondsRemaining <= 0) {
+            this.clearAlarmSnooze();
+
+            if (this.summaryStatus.level === "alarm" && !this.alarmSilenced) {
+                this.startAlarmSound();
+            }
+        }
+    }, 1000);
+},
+
+clearAlarmSnooze() {
+    window.clearInterval(this.alarmSnoozeTimer);
+    this.alarmSnoozeTimer = null;
+    this.alarmSnoozed = false;
+    this.alarmSnoozeSecondsRemaining = 0;
+},
 
         openIntervalEditor() {
             if (!this.intervals || this.intervalSaving) return;
@@ -350,4 +368,3 @@ Vue.createApp({
         }
     }
 }).mount("#app");
-

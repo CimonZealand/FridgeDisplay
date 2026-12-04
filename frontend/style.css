@@ -528,31 +528,57 @@ h1:focus {
     }
 }
 
+.alarm-controls {
+    position: relative;
+}
+
+.alarm-actions {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 0.6rem;
+}
+
+.alarm-pause-button.is-snoozed,
+.alarm-pause-button:hover:not(:disabled),
+.alarm-pause-button:active {
+    background: #294640;
+    border-color: #294640;
+    color: #fff;
+}
+
+.alarm-pause-button:hover:not(:disabled)
+.alarm-stop-button:active {
+      background: #851e27;
+    border-color: #851e27;
+}
+
 .alarm-stop-button {
-    background-color: #b42318;
-    border-color: #b42318;
+    border-color: #a92631;
+    background: #a92631;
     color: #fff;
     font-weight: 600;
 }
 
-.alarm-stop-button:hover:not(:disabled) {
-    background-color: #912018;
-    border-color: #912018;
+.alarm-stop-button:hover:not(:disabled),
+.alarm-stop-button:active {
+    border-color: #851e27;
+    background: #851e27;
 }
 
-.alarm-stop-button:focus-visible {
-    outline: 3px solid #f4a8a2;
-    outline-offset: 3px;
-}
-
-.alarm-silenced {
-    display: inline-flex;
-    align-items: center;
-    padding: 0.6rem 0.9rem;
+.alarm-countdown {
+    position: absolute;
+    top: calc(100% + 0.6rem);
+    left: 0;
+    z-index: 2;
+    padding: 0.55rem 0.8rem;
     border: 1px solid #e8c766;
     border-radius: 999px;
-    background-color: #fff8df;
+    background: #fff8df;
     color: #654f0b;
-    font-size: 0.9rem;
-    font-weight: 600;
+    white-space: nowrap;
+}
+
+.alarm-countdown strong {
+    font-variant-numeric: tabular-nums;
 }
