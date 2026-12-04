@@ -96,7 +96,10 @@ builder.Services.AddScoped<IIntervalRepo, IntervalRepoDB>(); // vi har ikke Inte
 builder.Services.AddScoped<IAdminRepo, AdminRepoDB>();
 builder.Services.AddScoped<LoginService>();
 
-builder.Services.AddHttpClient<IWeatherService, WeatherService>();
+builder.Services.AddHttpClient<IWeatherService, WeatherService>(client =>
+{
+    client.Timeout = TimeSpan.FromSeconds(10);
+});
 
 var app = builder.Build();
 
