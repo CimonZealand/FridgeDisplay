@@ -6,50 +6,40 @@ namespace FridgeDisplay.Repositories
     public class AdminRepoList : IAdminRepo
     {
         private readonly List<Admin> _admins = new List<Admin>();
-        private readonly PasswordHasher<Admin> _hasher = new PasswordHasher<Admin>();
+        private int _nextId = 1;
 
         public AdminRepoList(bool includesTestData = false)
         {
-            if (includesTestData == true)
+            if (includesTestData)
             {
                 // Testdata: kun til tests, aldrig et rigtigt password
-                Admin admin = new Admin { Id = 1, UserName = "admin" };
-                admin.PasswordHash = _hasher.HashPassword(admin, "Test1234!");
-                _admins.Add(admin);
+                Admin admin = new Admin { UserName = "admin" };
+                PasswordHasher<Admin> hasher = new PasswordHasher<Admin>();
+                admin.PasswordHash = hasher.HashPassword(admin, "Test1234!");
+                Add(admin);
             }
         }
 
-        public Admin? Login(string userName, string password)
+        public Admin? GetByUserName(string userName)
         {
-            Admin? admin = _admins.FirstOrDefault(a => a.UserName == userName);
+            return _admins.FirstOrDefault(a => a.UserName == userName);
+        }
 
-            if (admin == null || admin.PasswordHash == null)
-            {
-                return null;
-            }
-
-            PasswordVerificationResult result =
-                _hasher.VerifyHashedPassword(admin, admin.PasswordHash, password);
-
-            if (result == PasswordVerificationResult.Failed)
-            {
-                return null;
-            }
-
+        public Admin Add(Admin admin)
+        {
+            admin.Id = _nextId++;
+            _admins.Add(admin);
             return admin;
         }
 
-        public bool ChangePassword(string userName, string oldPassword, string newPassword)
+        public void Update(Admin admin)
         {
-            Admin? admin = Login(userName, oldPassword);
-
-            if (admin == null)
+            Admin? existing = _admins.FirstOrDefault(a => a.Id == admin.Id);
+            if (existing != null)
             {
-                return false;
+                existing.UserName = admin.UserName;
+                existing.PasswordHash = admin.PasswordHash;
             }
-
-            admin.PasswordHash = _hasher.HashPassword(admin, newPassword);
-            return true;
         }
     }
 }

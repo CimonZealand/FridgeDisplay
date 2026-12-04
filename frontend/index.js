@@ -3,6 +3,8 @@ const latestMeasurementUrl = new URL("/api/measurements/latest", apiBaseUrl).hre
 const intervalUrl = new URL("/api/interval", apiBaseUrl).href;
 const loginUrl = new URL("/api/login/login", apiBaseUrl).href;
 const resetIntervalUrl = new URL("/api/interval/reset", apiBaseUrl).href;
+const loginUrl = new URL("/api/login/login", apiBaseUrl).href;
+const resetIntervalUrl = new URL("/api/interval/reset", apiBaseUrl).href;
 
 function getReadingStatus(value, minimum, maximum, warningMargin) {
     if (!Number.isFinite(value)) {
@@ -196,6 +198,7 @@ Vue.createApp({
         },
 
         silenceAlarm() {
+        silenceAlarm() {
             this.alarmSilenced = true;
             this.stopAlarmSound();
         },
@@ -289,6 +292,54 @@ clearAlarmSnooze() {
     this.alarmSnoozed = false;
     this.alarmSnoozeSecondsRemaining = 0;
 },
+        },
+
+        openLogin() {
+            this.loginForm = { userName: "", password: "" };
+            this.loginOpen = true;
+        },
+        closeLogin() {
+            this.loginOpen = false;
+        },
+        async login() {
+            try {
+                const response = await axios.post(loginUrl, this.loginForm);
+                this.adminToken = response.data.access_token;
+                this.isAdmin = true;
+                this.loginOpen = false;
+                this.intervalSaveMessage = "Du er nu logget ind.";
+                this.sessionTimer = window.setTimeout(() => this.sessionExpired(), 30 * 60 * 1000);
+            } catch {
+                this.loginForm.password = "";
+            }
+        },
+        logout() {
+            window.clearTimeout(this.sessionTimer);
+            this.isAdmin = false;
+            this.adminToken = null;
+            this.intervalDraft = null;
+
+        },
+
+        sessionExpired() {
+            this.logout();
+            this.intervalSaveMessage = "Din session er udløbet. Log ind igen.";
+        },
+
+        async resetIntervals() {
+            try {
+                const { data } = await axios.post(resetIntervalUrl, null, {
+                    headers: { Authorization: `Bearer ${this.adminToken}` }
+                });
+                this.intervalRevision++;
+                this.intervals = data;
+            } catch (error) {
+                if (error.response?.status === 401) {
+                    this.sessionExpired();
+                }
+            }
+        },
+
 
         openIntervalEditor() {
             if (!this.intervals || this.intervalSaving) return;
@@ -325,12 +376,20 @@ clearAlarmSnooze() {
                     timeout: 5000,
                     headers: { Authorization: `Bearer ${this.adminToken}` }
                 });
+                }, {
+                    timeout: 5000,
+                    headers: { Authorization: `Bearer ${this.adminToken}` }
+                });
 
                 this.intervalRevision++;
                 this.intervals = data;
                 this.closeIntervalEditor();
                 this.intervalSaveMessage = "Grænserne er gemt.";
             } catch (error) {
+                if (error.response?.status === 401) {
+                    this.sessionExpired();
+                    return;
+                }
                 if (error.response?.status === 401) {
                     this.sessionExpired();
                     return;

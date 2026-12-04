@@ -1,8 +1,9 @@
 using FridgeAid.Api.Data;
-using FridgeDisplay.Repositories;
-using Microsoft.EntityFrameworkCore;
 using FridgeDisplay.Models;
+using FridgeDisplay.Repositories;
+using FridgeDisplay.Services;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using System.IdentityModel.Tokens.Jwt;
@@ -57,6 +58,30 @@ builder.Services.AddAuthorization(options =>
         policy.RequireAuthenticatedUser().RequireClaim("sub", deviceId)); 
 });
 
+var adminSigningKey = builder.Configuration["AdminJwt:SigningKey"]
+    ?? throw new InvalidOperationException("AdminJwt:SigningKey mangler.");
+var adminJwtKey = new SymmetricSecurityKey(Convert.FromBase64String(adminSigningKey));
+
+builder.Services.AddSingleton(new AdminTokenService(adminJwtKey));
+
+builder.Services.AddAuthentication()
+    .AddJwtBearer(AdminTokenService.Scheme, options =>
+    {
+        options.MapInboundClaims = false;
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateIssuer = true,
+            ValidIssuer = AdminTokenService.Issuer,
+            ValidateAudience = true,
+            ValidAudience = AdminTokenService.Audience,
+            ValidateIssuerSigningKey = true,
+            IssuerSigningKey = adminJwtKey,
+            ValidAlgorithms = [SecurityAlgorithms.HmacSha256],
+            ValidateLifetime = true,
+            RoleClaimType = "role"
+        };
+    });
+
 // CORS - backenden skal give tilladelse til frontenden, fordi frontenden kører på en anden origin
 builder.Services.AddCors(options =>  // slår CORS-funktionen til i API'et
 {
@@ -91,30 +116,20 @@ else
 
 builder.Services.AddScoped<IIntervalRepo, IntervalRepoDB>(); // vi har ikke IntervalRepoDB endnu :) 
 
-//builder.Services.AddScoped<IAdminRepo, AdminRepoDB>();  //login til admin 
+builder.Services.AddScoped<IAdminRepo, AdminRepoDB>();
+builder.Services.AddScoped<LoginService>();
 
 var app = builder.Build();
 
-// ----------Opretter admin-brugeren én gang, hvis den ikke findes i databasen----------
-//using (IServiceScope scope = app.Services.CreateScope())
-//{
-//    FridgeAidDbContext context = scope.ServiceProvider.GetRequiredService<FridgeAidDbContext>();
 
-//    if (!context.Admins.Any())
-//    {
-//        string? adminPassword = builder.Configuration["AdminPassword"];
+//oprettelse af admin , hvis der ikke allerede findes en
+using (IServiceScope scope = app.Services.CreateScope())
+{
+    IAdminRepo adminRepo = scope.ServiceProvider.GetRequiredService<IAdminRepo>();
+    LoginService loginService = scope.ServiceProvider.GetRequiredService<LoginService>();
 
-//        if (!string.IsNullOrEmpty(adminPassword))
-//        {
-//            Admin admin = new Admin { UserName = "admin" };
-//            PasswordHasher<Admin> hasher = new PasswordHasher<Admin>();
-//            admin.PasswordHash = hasher.HashPassword(admin, adminPassword);
-
-//            context.Admins.Add(admin);
-//            context.SaveChanges();
-//        }
-//    }
-//}
+    AdminSeeder.Seed(adminRepo, loginService, builder.Configuration);
+}
 
 
 
