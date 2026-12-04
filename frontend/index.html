@@ -16,7 +16,34 @@
         v-cloak>
         <audio ref="alarmAudio" src="sounds/alarm.mp3" loop preload="auto"></audio>
         <main class="display-shell" :data-status="summaryStatus.level">
-            <div v-if="intervalDraft" class="display-view settings-view">
+            <div v-if="loginOpen" class="display-view settings-view">
+                <div class="display-heading">
+                    <div>
+                        <p class="location">Køleskab 01</p>
+                        <h1>Log ind</h1>
+                    </div>
+                </div>
+                <form class="interval-editor" @submit.prevent="login">
+                    <div class="interval-fields">
+                        <fieldset>
+                            <legend>Administrator</legend>
+                            <label>Brugernavn
+                                <input type="text" v-model="loginForm.userName" required>
+                            </label>
+                            <label>Adgangskode
+                                <input type="password" v-model="loginForm.password" required>
+                            </label>
+                        </fieldset>
+                    </div>
+                    <div class="editor-footer">
+                        <div class="editor-actions">
+                            <button class="admin-button" type="button" @click="closeLogin">Luk</button>
+                            <button class="admin-button primary-button" type="submit">Log ind</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div v-else-if="intervalDraft" class="display-view settings-view">
                 <div class="display-heading">
                     <div>
                         <p class="location">Køleskab 01</p>
@@ -97,18 +124,22 @@
 
                             <div class="monitor-buttons">
 
-                                <button ref="intervalEditorButton" class="admin-button" type="button"
+                                <button v-if="isAdmin" ref="intervalEditorButton" class="admin-button" type="button"
                                     :disabled="!intervals || intervalSaving" @click="openIntervalEditor">
-                                    Indstil grænser (demo)
+                                    Indstil grænser
                                 </button>
 
-                                <button class="admin-button" type="button" disabled>Log ind</button>
+                                <button v-if="isAdmin" class="admin-button" type="button" :disabled="intervalSaving"
+                                    @click="resetIntervals">
+                                    Nulstil grænser
+                                </button>
 
-                                <button
-                                    v-if="summaryStatus.level === 'alarm' && !alarmSilenced"
-                                    class="admin-button alarm-stop-button"
-                                    type="button"
-                                    @click="silenceAlarm">
+                                <button v-if="isAdmin" class="admin-button" type="button" @click="logout">Log
+                                    ud</button>
+                                <button v-else class="admin-button" type="button" @click="openLogin">Log ind</button>
+
+                                <button v-if="summaryStatus.level === 'alarm' && !alarmSilenced"
+                                    class="admin-button alarm-stop-button" type="button" @click="silenceAlarm">
                                     Stop alarmlyd
                                 </button>
 
@@ -116,6 +147,9 @@
                                     class="admin-button alarm-silenced" 
                                     role="status">
                                     Alarmlyden er stoppet
+                                <span v-else-if="summaryStatus.level === 'alarm' && alarmSilenced"
+                                    class="admin-button alarm-silenced" role="status">
+                                    Alarmen er slået fra
                                 </span>
 
                             </div>
