@@ -45,7 +45,6 @@ Vue.createApp({
             requestState: "loading",
             pollTimer: null,
             alarmSilenced: false,
-            alarmSilenced: false,
             isAdmin: false,
             adminToken: null,
             loginOpen: false,
