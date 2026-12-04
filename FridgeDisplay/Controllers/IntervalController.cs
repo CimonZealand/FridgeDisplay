@@ -1,5 +1,6 @@
 ﻿using FridgeDisplay.Models;
 using FridgeDisplay.Repositories;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace FridgeDisplay.Controllers
@@ -26,6 +27,7 @@ namespace FridgeDisplay.Controllers
 
         // PUT api/interval – køkkenet sætter sine egne grænseværdier
         [HttpPut]
+        [Authorize(Roles = "Admin", AuthenticationSchemes = "AdminBearer")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         public ActionResult<Interval> Put(Interval interval)
@@ -43,6 +45,7 @@ namespace FridgeDisplay.Controllers
 
         // POST api/interval/reset – tilbage til standardværdierne
         [HttpPost("reset")]
+        [Authorize(Roles = "Admin", AuthenticationSchemes = "AdminBearer")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         public ActionResult<Interval> Reset()
         {
