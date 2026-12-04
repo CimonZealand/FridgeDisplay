@@ -61,12 +61,7 @@ Vue.createApp({
             return this.measurement?.humidity;
         },
         measurementSource() {
-            const isTestData = this.measurement?.isTestData;
-            if (typeof isTestData !== "boolean") {
-                return null;
-            }
-
-            return isTestData ? "Testdata" : "Måledata";
+            return this.measurement?.isTestData === true ? "Testdata" : null;
         },
         lastMeasurementTime() {
             if (!this.measurement) {
