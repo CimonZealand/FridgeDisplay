@@ -198,6 +198,7 @@ Vue.createApp({
                 this.adminToken = response.data.access_token;
                 this.isAdmin = true;
                 this.loginOpen = false;
+                this.intervalSaveMessage = "Du er nu logget ind.";
                 this.sessionTimer = window.setTimeout(() => this.sessionExpired(), 30 * 60 * 1000);
             } catch {
                 this.loginForm.password = "";
@@ -225,7 +226,7 @@ Vue.createApp({
                 this.intervals = data;
             } catch (error) {
                 if (error.response?.status === 401) {
-                    this.logout();
+                    this.sessionExpired();
                 }
             }
         },
@@ -273,7 +274,7 @@ Vue.createApp({
                 this.intervalSaveMessage = "Grænserne er gemt.";
             } catch (error) {
                 if (error.response?.status === 401) {
-                    this.logout();
+                    this.sessionExpired();
                     return;
                 }
                 const message = error.response?.data;
