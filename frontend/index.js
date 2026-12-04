@@ -42,7 +42,11 @@ Vue.createApp({
             intervalRevision: 0,
             requestState: "loading",
             pollTimer: null,
-            alarmSilenced: false
+
+            // De tre nedenstående værdier gemmer alarmens tilstand
+            alarmSilenced: false,
+            alarmSnoozed: false,
+            alarmSnoozeTimer: null
         };
     },
     computed: {
@@ -81,7 +85,6 @@ Vue.createApp({
                 timeZone: "Europe/Copenhagen"
             });
         },
-
         temperatureInterval() {
             return formatInterval(this.intervals?.minTemperature, this.intervals?.maxTemperature, "°C");
         },
@@ -130,7 +133,6 @@ Vue.createApp({
             return { level: "optimal", label: "Optimal" };
         }
     },
-
     mounted() {
         this.refreshDisplay();
         this.pollTimer = window.setInterval(() => this.refreshDisplay(), 10000);
@@ -138,22 +140,29 @@ Vue.createApp({
     beforeUnmount() {
         window.clearInterval(this.pollTimer);
     },
-
+    
+    // Holder øje med ændringer i summaryStatus.level. Det er den samlede status, 
+    // som kan være for eksempel "optimal", "warning" eller "alarm".
     watch: {
         "summaryStatus.level"(newLevel, oldLevel) {
+            // Når status går ind i alarm, starter vi alarmlyden og nulstiller snooze-tilstanden.
             if (newLevel === "alarm" && oldLevel !== "alarm") {
                 this.alarmSilenced = false;
+                this.alarmSnoozed = false;
                 this.startAlarmSound();
             }
+            // Når status går ud af alarm, stopper vi alarmlyden og nulstiller snooze-tilstanden.
             if (oldLevel === "alarm" && newLevel !== "alarm") {
                 this.stopAlarmSound ();
                 this.alarmSilenced = false;
+                this.alarmSnoozed = false;
+                window.clearTimeout(this.alarmSnoozeTimer);
+                this.alarmSnoozeTimer = null;
             }
         }
     },
 
     methods: {
-
         startAlarmSound() {
             const audio = this.$refs.alarmAudio;
             if (!audio) return;
@@ -174,6 +183,38 @@ Vue.createApp({
         silenceAlarm(){
             this.alarmSilenced = true;
             this.stopAlarmSound();
+        },
+
+        // Stopper lyden for den aktuelle alarm og annullerer en eventuel pause-timer. 
+        // Alarmstatus vises stadig. Lyden kan genstarte, når status først forlader alarm og 
+        // senere går tilbage til alarm.
+        stopAlarmForCurrentIncident(){
+            this.alarmSilenced = true;
+            this.alarmSnoozed = false;
+            window.clearTimeout(this.alarmSnoozeTimer);
+            this.alarmSnoozeTimer = null;
+            this.stopAlarmSound();
+        },
+
+        // Stopper lyden for den aktuelle alarm i 5 minutter. 
+        // Hvis alarmen stadig er aktiv efter 5 minutter, genstarter lyden.
+        snoozeAlarm(){
+            if(this.summaryStatus.level !== "alarm" || this.alarmSilenced) return;
+
+            this.alarmSnoozed = true;
+            this.stopAlarmSound();
+
+            window.clearTimeout(this.alarmSnoozeTimer);
+            this.alarmSnoozeTimer = window.setTimeout(() => {
+                this.alarmSnoozed = false;
+                this.alarmSnoozeTimer = null;
+
+                if (this.summaryStatus.level === "alarm" && !this.alarmSilenced) {
+                    this.startAlarmSound();
+                }
+                
+                // Denne linje svarer til 5 sekunder i millisekunder for testning
+            }, 1 * 5 * 1000)
         },
 
         openIntervalEditor() {

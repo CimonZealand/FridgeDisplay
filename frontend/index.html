@@ -98,7 +98,33 @@
 
                                 <button class="admin-button" type="button" disabled>Log ind</button>
 
+                                <!-- Den ydre v-if viser kun alarmkontrollerne, mens status er alarm -->
+                                <div v-if="summaryStatus.level === 'alarm'" class="alarm-controls">
+                                    <button
+                                    v-if="!alarmSnoozed && !alarmSilenced"
+                                    class="admin-button alarm-stop-button"
+                                    type="button"
+                                    @click="snoozeAlarm">
+                                    Pause alarm i 5 minutter
+                                </button>
+
                                 <button
+                                v-if="!alarmSilenced"
+                                class="admin-button alarm-stop-button"
+                                type="button"
+                                @click="stopAlarmForCurrentIncident">
+                                Stop alarmlyden
+                                </button>
+
+                                <span v-if="alarmSnoozed" class="alarm-silenced" role="status">
+                                    Lyden genoptages om 5 minutter
+                                </span>
+
+                                <span v-else-if="alarmSilenced" class="alarm-silenced" role="status">
+                                    Lyden er stoppet, indtil alarmen ophører
+                                </span>
+                            </div>
+                                <!-- <button
                                     v-if="summaryStatus.level === 'alarm' && !alarmSilenced"
                                     class="admin-button alarm-stop-button"
                                     type="button"
@@ -110,7 +136,7 @@
                                     class="admin-button alarm-silenced" 
                                     role="status">
                                     Alarmen er slået fra
-                                </span>
+                                </span> -->
 
                             </div>
                         </div>
