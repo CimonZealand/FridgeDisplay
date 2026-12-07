@@ -644,6 +644,31 @@ h1:focus {
     }
 }
 
+.alarm-controls {
+    position: relative;
+}
+
+.alarm-actions {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 0.6rem;
+}
+
+.alarm-pause-button.is-snoozed,
+.alarm-pause-button:hover:not(:disabled),
+.alarm-pause-button:active {
+    background: #294640;
+    border-color: #294640;
+    color: #fff;
+}
+
+.alarm-pause-button:hover:not(:disabled),
+.alarm-stop-button:active {
+      background: #851e27;
+    border-color: #851e27;
+}
+
 .display-shell[data-status="alarm"] .monitor-summary {
     background: var(--alarm-raised);
 }
@@ -713,31 +738,28 @@ h1:focus {
 
 .display-shell[data-status="alarm"] .primary-button,
 .alarm-stop-button {
-    border-color: #fff;
-    background: #fff;
-    color: var(--alarm-ink);
-}
-
-.alarm-stop-button:hover:not(:disabled) {
-    background: #fff0f2;
-}
-
-.alarm-silenced {
-    display: inline-flex;
-    align-items: center;
-    border-color: var(--divider);
-    background: transparent;
+    border-color: #a92631;
+    background: #a92631;
     color: #fff;
+    font-weight: 600;
 }
 
-@media (forced-colors: active) {
-    .alarm-symbol,
-    .display-shell[data-status="alarm"] .status-key .alarm-symbol {
-        --alarm-symbol-fill: CanvasText;
-        --alarm-mark: Canvas;
-    }
+.alarm-countdown {
+    position: absolute;
+    top: calc(100% + 0.6rem);
+    left: 0;
+    z-index: 2;
+    padding: 0.55rem 0.8rem;
+    border: 1px solid #e8c766;
+    border-radius: 999px;
+    background: #fff8df;
+    color: #654f0b;
+    white-space: nowrap;
 }
-/* Weather display */
+
+.alarm-countdown strong {
+    font-variant-numeric: tabular-nums;
+}/* Weather display */
 
 .weather-display {
     padding: .85rem var(--screen-padding);

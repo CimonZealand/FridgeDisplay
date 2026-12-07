@@ -137,27 +137,38 @@
                                     Nulstil grænser
                                 </button>
 
-                                <button v-if="isAdmin" class="admin-button" type="button" @click="logout">Log
-                                    ud</button>
+                                <button v-if="isAdmin" class="admin-button" type="button" @click="logout">Log ud</button>
                                 <button v-else class="admin-button" type="button" @click="openLogin">Log ind</button>
 
-                                <button v-if="summaryStatus.level === 'alarm' && !alarmSilenced"
-                                    class="admin-button alarm-stop-button" type="button" @click="silenceAlarm">
-                                    Stop alarmlyd
-                                </button>
+                                <!-- Alarmkontrol -->
+                                <div v-if="summaryStatus.level === 'alarm' && !alarmSilenced" class="alarm-controls">
 
-                                <span v-else-if="summaryStatus.level === 'alarm' && alarmSilenced"
-                                    class="admin-button alarm-silenced" role="status">
-                                    Alarmlyden er stoppet
-                                    <span v-else-if="summaryStatus.level === 'alarm' && alarmSilenced"
-                                        class="admin-button alarm-silenced" role="status">
-                                        Alarmen er slået fra
-                                    </span>
+                                    <div class="alarm-actions">
 
+                                        <button class="admin-button alarm-pause-button"
+                                            :class="{ 'is-snoozed': alarmSnoozed }" type="button" @click="snoozeAlarm">
+                                            Pause alarm
+                                        </button>
+
+                                        <button class="admin-button alarm-stop-button" type="button"
+                                            @click="stopAlarmForCurrentIncident">
+                                            Stop alarmlyden
+                                        </button>
+
+                                    </div>
+
+                                    <!-- Snooze-timer -->
+                                    <div v-if="alarmSnoozed" class="alarm-countdown" role="timer" aria-live="off">
+                                        <strong>{{ alarmSnoozeCountdown }}</strong>
+                                    </div>
+
+                                </div>
                             </div>
 
                         </div>
                     </div>
+
+
                     <div class="readings">
                         <section class="reading" :data-status="temperatureStatus.level"
                             aria-labelledby="temperature-heading">
