@@ -3,8 +3,6 @@ const latestMeasurementUrl = new URL("/api/measurements/latest", apiBaseUrl).hre
 const intervalUrl = new URL("/api/interval", apiBaseUrl).href;
 const loginUrl = new URL("/api/login/login", apiBaseUrl).href;
 const resetIntervalUrl = new URL("/api/interval/reset", apiBaseUrl).href;
-const loginUrl = new URL("/api/login/login", apiBaseUrl).href;
-const resetIntervalUrl = new URL("/api/interval/reset", apiBaseUrl).href;
 
 function getReadingStatus(value, minimum, maximum, warningMargin) {
     if (!Number.isFinite(value)) {
@@ -46,7 +44,6 @@ Vue.createApp({
             intervalRevision: 0,
             requestState: "loading",
             pollTimer: null,
-            alarmSilenced: false,
             isAdmin: false,
             adminToken: null,
             loginOpen: false,
@@ -139,11 +136,11 @@ Vue.createApp({
             return { level: "optimal", label: "Optimal" };
         },
         alarmSnoozeCountdown() {
-    const minutes = Math.floor(this.alarmSnoozeSecondsRemaining / 60);
-    const seconds = this.alarmSnoozeSecondsRemaining % 60;
+            const minutes = Math.floor(this.alarmSnoozeSecondsRemaining / 60);
+            const seconds = this.alarmSnoozeSecondsRemaining % 60;
 
-    return `${minutes}:${String(seconds).padStart(2, "0")}`;
-}
+            return `${minutes}:${String(seconds).padStart(2, "0")}`;
+        }
     },
     mounted() {
         const savedToken = sessionStorage.getItem("adminToken");
@@ -159,8 +156,11 @@ Vue.createApp({
     },
     beforeUnmount() {
         window.clearInterval(this.pollTimer);
+        window.clearTimeout(this.sessionTimer);
+        this.clearAlarmSnooze();
+        this.stopAlarmSound();
     },
-    
+
     // Holder øje med ændringer i summaryStatus.level. Det er den samlede status, 
     // som kan være for eksempel "optimal", "warning" eller "alarm".
     watch: {
@@ -168,16 +168,14 @@ Vue.createApp({
             // Når status går ind i alarm, starter vi alarmlyden og nulstiller snooze-tilstanden.
             if (newLevel === "alarm" && oldLevel !== "alarm") {
                 this.alarmSilenced = false;
-                this.alarmSnoozed = false;
+                this.clearAlarmSnooze();
                 this.startAlarmSound();
             }
             // Når status går ud af alarm, stopper vi alarmlyden og nulstiller snooze-tilstanden.
             if (oldLevel === "alarm" && newLevel !== "alarm") {
                 this.stopAlarmSound();
                 this.alarmSilenced = false;
-                this.alarmSnoozed = false;
-                window.clearTimeout(this.alarmSnoozeTimer);
-                this.alarmSnoozeTimer = null;
+                this.clearAlarmSnooze();
             }
         }
     },
@@ -200,7 +198,6 @@ Vue.createApp({
             audio.currentTime = 0;
         },
 
-        silenceAlarm() {
         silenceAlarm() {
             this.alarmSilenced = true;
             this.stopAlarmSound();
@@ -260,93 +257,46 @@ Vue.createApp({
         // Stopper lyden for den aktuelle alarm og annullerer en eventuel pause-timer. 
         // Alarmstatus vises stadig. Lyden kan genstarte, når status først forlader alarm og 
         // senere går tilbage til alarm.
-        stopAlarmForCurrentIncident(){
+        stopAlarmForCurrentIncident() {
             this.alarmSilenced = true;
-            this.alarmSnoozed = false;
-            window.clearTimeout(this.alarmSnoozeTimer);
-            this.alarmSnoozeTimer = null;
+            this.clearAlarmSnooze();
             this.stopAlarmSound();
         },
 
         // Stopper lyden for den aktuelle alarm i 5 minutter. 
         // Hvis alarmen stadig er aktiv efter 5 minutter, genstarter lyden.
-       snoozeAlarm() {
-    if (this.summaryStatus.level !== "alarm" || this.alarmSilenced) return;
+        snoozeAlarm() {
+            if (this.summaryStatus.level !== "alarm" || this.alarmSilenced) return;
 
-    // Et nyt klik nulstiller nedtællingen til fem minutter.
-    window.clearInterval(this.alarmSnoozeTimer);
+            // Et nyt klik nulstiller nedtællingen til fem minutter.
+            window.clearInterval(this.alarmSnoozeTimer);
 
-    this.alarmSnoozed = true;
-    this.alarmSnoozeSecondsRemaining = 5 * 1;
-    this.stopAlarmSound();
+            this.alarmSnoozed = true;
 
-    this.alarmSnoozeTimer = window.setInterval(() => {
-        this.alarmSnoozeSecondsRemaining--;
+            // Ret tiden på denne senere så det bliver 5 minutter.
+            // Den er sat til 5 sekunder nu for at gøre det nemmere at teste.
+            this.alarmSnoozeSecondsRemaining = 5 * 1;
+            this.stopAlarmSound();
 
-        if (this.alarmSnoozeSecondsRemaining <= 0) {
-            this.clearAlarmSnooze();
+            this.alarmSnoozeTimer = window.setInterval(() => {
+                this.alarmSnoozeSecondsRemaining--;
 
-            if (this.summaryStatus.level === "alarm" && !this.alarmSilenced) {
-                this.startAlarmSound();
-            }
-        }
-    }, 1000);
-},
+                if (this.alarmSnoozeSecondsRemaining <= 0) {
+                    this.clearAlarmSnooze();
 
-clearAlarmSnooze() {
-    window.clearInterval(this.alarmSnoozeTimer);
-    this.alarmSnoozeTimer = null;
-    this.alarmSnoozed = false;
-    this.alarmSnoozeSecondsRemaining = 0;
-},
-        },
-
-        openLogin() {
-            this.loginForm = { userName: "", password: "" };
-            this.loginOpen = true;
-        },
-        closeLogin() {
-            this.loginOpen = false;
-        },
-        async login() {
-            try {
-                const response = await axios.post(loginUrl, this.loginForm);
-                this.adminToken = response.data.access_token;
-                this.isAdmin = true;
-                this.loginOpen = false;
-                this.intervalSaveMessage = "Du er nu logget ind.";
-                this.sessionTimer = window.setTimeout(() => this.sessionExpired(), 30 * 60 * 1000);
-            } catch {
-                this.loginForm.password = "";
-            }
-        },
-        logout() {
-            window.clearTimeout(this.sessionTimer);
-            this.isAdmin = false;
-            this.adminToken = null;
-            this.intervalDraft = null;
-
-        },
-
-        sessionExpired() {
-            this.logout();
-            this.intervalSaveMessage = "Din session er udløbet. Log ind igen.";
-        },
-
-        async resetIntervals() {
-            try {
-                const { data } = await axios.post(resetIntervalUrl, null, {
-                    headers: { Authorization: `Bearer ${this.adminToken}` }
-                });
-                this.intervalRevision++;
-                this.intervals = data;
-            } catch (error) {
-                if (error.response?.status === 401) {
-                    this.sessionExpired();
+                    if (this.summaryStatus.level === "alarm" && !this.alarmSilenced) {
+                        this.startAlarmSound();
+                    }
                 }
-            }
+            }, 1000);
         },
 
+        clearAlarmSnooze() {
+            window.clearInterval(this.alarmSnoozeTimer);
+            this.alarmSnoozeTimer = null;
+            this.alarmSnoozed = false;
+            this.alarmSnoozeSecondsRemaining = 0;
+        },
 
         openIntervalEditor() {
             if (!this.intervals || this.intervalSaving) return;
@@ -383,54 +333,46 @@ clearAlarmSnooze() {
                     timeout: 5000,
                     headers: { Authorization: `Bearer ${this.adminToken}` }
                 });
-                }, {
-                    timeout: 5000,
-                    headers: { Authorization: `Bearer ${this.adminToken}` }
-                });
 
-                this.intervalRevision++;
-                this.intervals = data;
-                this.closeIntervalEditor();
-                this.intervalSaveMessage = "Grænserne er gemt.";
+this.intervalRevision++;
+this.intervals = data;
+this.closeIntervalEditor();
+this.intervalSaveMessage = "Grænserne er gemt.";
             } catch (error) {
-                if (error.response?.status === 401) {
-                    this.sessionExpired();
-                    return;
-                }
-                if (error.response?.status === 401) {
-                    this.sessionExpired();
-                    return;
-                }
-                const message = error.response?.data;
-                this.intervalSaveMessage = typeof message === "string" && message
-                    ? message
-                    : "Grænserne kunne ikke gemmes.";
-            } finally {
-                this.intervalSaving = false;
-            }
+    if (error.response?.status === 401) {
+        this.sessionExpired();
+        return;
+    }
+    const message = error.response?.data;
+    this.intervalSaveMessage = typeof message === "string" && message
+        ? message
+        : "Grænserne kunne ikke gemmes.";
+} finally {
+    this.intervalSaving = false;
+}
         },
         async refreshDisplay() {
-            const revision = this.intervalRevision;
-            const [measurementResult, intervalResult] = await Promise.allSettled([
-                axios.get(latestMeasurementUrl, { timeout: 5000 }),
-                axios.get(intervalUrl, { timeout: 5000 })
-            ]);
+    const revision = this.intervalRevision;
+    const [measurementResult, intervalResult] = await Promise.allSettled([
+        axios.get(latestMeasurementUrl, { timeout: 5000 }),
+        axios.get(intervalUrl, { timeout: 5000 })
+    ]);
 
-            if (revision === this.intervalRevision) {
-                this.intervals = intervalResult.status === "fulfilled"
-                    ? intervalResult.value.data
-                    : null;
-            }
+    if (revision === this.intervalRevision) {
+        this.intervals = intervalResult.status === "fulfilled"
+            ? intervalResult.value.data
+            : null;
+    }
 
-            if (measurementResult.status === "rejected") {
-                this.measurement = null;
-                this.requestState = "error";
-                return;
-            }
+    if (measurementResult.status === "rejected") {
+        this.measurement = null;
+        this.requestState = "error";
+        return;
+    }
 
-            const response = measurementResult.value;
-            this.measurement = response.status === 204 ? null : response.data;
-            this.requestState = "ready";
-        }
+    const response = measurementResult.value;
+    this.measurement = response.status === 204 ? null : response.data;
+    this.requestState = "ready";
+}
     }
 }).mount("#app");

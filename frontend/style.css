@@ -663,7 +663,7 @@ h1:focus {
     color: #fff;
 }
 
-.alarm-pause-button:hover:not(:disabled)
+.alarm-pause-button:hover:not(:disabled),
 .alarm-stop-button:active {
       background: #851e27;
     border-color: #851e27;
@@ -742,12 +742,6 @@ h1:focus {
     background: #a92631;
     color: #fff;
     font-weight: 600;
-}
-
-.alarm-stop-button:hover:not(:disabled),
-.alarm-stop-button:active {
-    border-color: #851e27;
-    background: #851e27;
 }
 
 .alarm-countdown {
