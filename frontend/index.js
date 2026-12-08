@@ -2,6 +2,7 @@ const apiBaseUrl = document.getElementById("app").dataset.apiBaseUrl;
 const latestMeasurementUrl = new URL("/api/measurements/latest", apiBaseUrl).href;
 const intervalUrl = new URL("/api/interval", apiBaseUrl).href;
 const loginUrl = new URL("/api/login/login", apiBaseUrl).href;
+const passwordUrl = new URL("/api/login/password", apiBaseUrl).href;
 const resetIntervalUrl = new URL("/api/interval/reset", apiBaseUrl).href;
 const weatherUrl = new URL("/api/weather", apiBaseUrl).href;
 
