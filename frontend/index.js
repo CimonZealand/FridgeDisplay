@@ -349,6 +349,7 @@ Vue.createApp({
             this.isAdmin = false;
             this.adminToken = null;
             this.intervalDraft = null;
+            this.passwordOpen = false;
             sessionStorage.removeItem("adminToken");
             sessionStorage.removeItem("adminExpires");
 
