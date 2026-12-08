@@ -26,7 +26,6 @@
                 <form class="interval-editor" @submit.prevent="login">
                     <div class="interval-fields login-fields">
                         <fieldset>
-                            <p class="editor-message" role="alert" v-text="loginError"></p>
                             <legend>Administrator</legend>
                             <label>Brugernavn
                                 <input type="text" v-model="loginForm.userName" required>
@@ -35,6 +34,7 @@
                                 <input type="password" v-model="loginForm.password" required>
                             </label>
                         </fieldset>
+                        <p v-if="loginError" class="editor-message login-error" role="alert" v-text="loginError"></p>
                     </div>
                     <div class="editor-footer">
                         <div class="editor-actions">

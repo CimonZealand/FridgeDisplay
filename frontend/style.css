@@ -127,6 +127,15 @@ input {
     color: #fff;
 }
 
+.lock-button {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+    border-radius: 50%;
+}
+
 .lock-button svg {
     overflow: visible;
 }
@@ -150,6 +159,7 @@ input {
         transition: none;
     }
 }
+
 .display-view,
 .monitor {
     display: flex;
@@ -392,11 +402,18 @@ h1:focus {
 }
 
 @keyframes reading-signal-float {
-    0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(-.45rem); }
+
+    0%,
+    100% {
+        transform: translateY(0);
+    }
+
+    50% {
+        transform: translateY(-.45rem);
+    }
 }
 
-.reading + .reading {
+.reading+.reading {
     border-left: 1px solid var(--divider);
 }
 
@@ -564,7 +581,7 @@ h1:focus {
 }
 
 .login-fields fieldset {
-    
+
     display: grid;
     gap: .9rem;
 }
@@ -663,13 +680,15 @@ h1:focus {
     }
 }
 
-@media (orientation: portrait), (max-width: 47.5rem) {
+@media (orientation: portrait),
+(max-width: 47.5rem) {
+
     .readings,
     .interval-fields {
         grid-template-columns: minmax(0, 1fr);
     }
 
-    .reading + .reading {
+    .reading+.reading {
         border-top: 1px solid var(--divider);
         border-left: 0;
     }
@@ -707,7 +726,7 @@ h1:focus {
 
 .alarm-pause-button:hover:not(:disabled),
 .alarm-stop-button:active {
-      background: #851e27;
+    background: #851e27;
     border-color: #851e27;
 }
 
@@ -851,6 +870,7 @@ h1:focus {
 .weather-time {
     flex-basis: 100%;
 }
+
 .weather-icon {
     font-size: clamp(2rem, 5vw, 3rem);
     line-height: 1;
