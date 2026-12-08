@@ -54,6 +54,7 @@ Vue.createApp({
             adminToken: null,
             loginOpen: false,
             loginForm: { userName: "", password: "" },
+            loginError: "",
             sessionTimer: null,
 
             // De tre nedenstående værdier gemmer alarmens tilstand
@@ -278,27 +279,35 @@ Vue.createApp({
             this.stopAlarmSound();
         },
 
-        openLogin() {
-            this.loginForm = { userName: "", password: "" };
-            this.loginOpen = true;
-        },
-        closeLogin() {
-            this.loginOpen = false;
-        },
-        async login() {
-            try {
-                const response = await axios.post(loginUrl, this.loginForm);
-                this.adminToken = response.data.access_token;
-                sessionStorage.setItem("adminToken", this.adminToken);
-                sessionStorage.setItem("adminExpires", Date.now() + 30 * 60 * 1000);
-                this.isAdmin = true;
-                this.loginOpen = false;
-                this.intervalSaveMessage = "";
-                this.sessionTimer = window.setTimeout(() => this.sessionExpired(), 30 * 60 * 1000);
-            } catch {
-                this.loginForm.password = "";
-            }
-        },
+       openLogin() {
+    this.loginForm = { userName: "", password: "" };
+    this.loginError = "";
+    this.loginOpen = true;
+},
+closeLogin() {
+    this.loginOpen = false;
+},
+async login() {
+    try {
+        const response = await axios.post(loginUrl, this.loginForm);
+        this.adminToken = response.data.access_token;
+        sessionStorage.setItem("adminToken", this.adminToken);
+        sessionStorage.setItem("adminExpires", Date.now() + 30 * 60 * 1000);
+        this.isAdmin = true;
+        this.loginOpen = false;
+        this.loginError = "";
+        this.intervalSaveMessage = "";
+        this.sessionTimer = window.setTimeout(() => this.sessionExpired(), 30 * 60 * 1000);
+    } catch (error) {
+        this.loginForm.password = "";
+        if (error.response?.status === 401) {
+            this.loginError = "Forkert brugernavn eller adgangskode.";
+        } else {
+            this.loginError = "Kunne ikke logge ind. Prøv igen senere.";
+        }
+    }
+},
+        
         logout() {
             window.clearTimeout(this.sessionTimer);
             this.isAdmin = false;
@@ -470,4 +479,4 @@ Vue.createApp({
             this.requestState = "ready";
         }
     }
-}).mount("#app");
+}).mount("#app");       

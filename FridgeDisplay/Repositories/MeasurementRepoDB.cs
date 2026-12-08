@@ -22,7 +22,8 @@ namespace FridgeDisplay.Repositories
         public Measurement? GetLatest()
         {
             return _context.Measurements
-                .OrderByDescending(m => m.Id)
+                .OrderByDescending(m => m.Timestamp)
+                .ThenByDescending(m => m.Id)
                 .FirstOrDefault();
         }
     }
