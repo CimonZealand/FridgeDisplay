@@ -115,7 +115,8 @@ input {
 }
 
 .admin-button:focus-visible,
-.interval-pair input:focus-visible {
+.interval-pair input:focus-visible,
+.login-fields input:focus-visible {
     outline: 2px solid #18765a;
     outline-offset: 3px;
 }
@@ -124,6 +125,15 @@ input {
     border-color: #116447;
     background: #116447;
     color: #fff;
+}
+
+.lock-button {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+    border-radius: 50%;
 }
 
 .display-view,
@@ -510,7 +520,8 @@ h1:focus {
     gap: .65rem;
 }
 
-.interval-pair label {
+.interval-pair label,
+.login-fields label {
     display: grid;
     gap: .35rem;
     color: var(--muted);
@@ -518,7 +529,8 @@ h1:focus {
     font-weight: 650;
 }
 
-.interval-pair input {
+.interval-pair input,
+.login-fields input {
     width: 100%;
     min-width: 0;
     min-height: 3rem;
@@ -529,6 +541,17 @@ h1:focus {
     color: #172f2c;
     font-size: 1.15rem;
     font-variant-numeric: tabular-nums;
+}
+
+.login-fields {
+    grid-template-columns: minmax(0, 1fr);
+    width: min(100%, 26rem);
+    margin-inline: auto;
+}
+
+.login-fields fieldset {
+    display: grid;
+    gap: .9rem;
 }
 
 .editor-footer {
@@ -732,7 +755,8 @@ h1:focus {
 }
 
 .display-shell[data-status="alarm"] .admin-button:focus-visible,
-.display-shell[data-status="alarm"] .interval-pair input:focus-visible {
+.display-shell[data-status="alarm"] .interval-pair input:focus-visible,
+.display-shell[data-status="alarm"] .login-fields input:focus-visible {
     outline-color: #fff;
 }
 
@@ -759,7 +783,9 @@ h1:focus {
 
 .alarm-countdown strong {
     font-variant-numeric: tabular-nums;
-}/* Weather display */
+}
+
+/* Weather display */
 
 .weather-display {
     padding: .85rem var(--screen-padding);
