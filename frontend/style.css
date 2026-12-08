@@ -127,15 +127,29 @@ input {
     color: #fff;
 }
 
-.lock-button {
-    display: grid;
-    place-items: center;
-    width: 2.75rem;
-    height: 2.75rem;
-    padding: 0;
-    border-radius: 50%;
+.lock-button svg {
+    overflow: visible;
 }
 
+.lock-shackle {
+    transform-box: fill-box;
+    transform-origin: 0% 50%;
+    transition: transform .35s ease;
+}
+
+.lock-button:hover .lock-shackle {
+    transform: translateY(-1.5px);
+}
+
+.lock-button.is-open .lock-shackle {
+    transform: translateY(-3px) rotateY(180deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .lock-shackle {
+        transition: none;
+    }
+}
 .display-view,
 .monitor {
     display: flex;
@@ -550,8 +564,13 @@ h1:focus {
 }
 
 .login-fields fieldset {
+    
     display: grid;
     gap: .9rem;
+}
+
+.login-error {
+    text-align: center;
 }
 
 .editor-footer {
