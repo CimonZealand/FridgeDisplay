@@ -98,12 +98,59 @@
             </div>
 
             <div v-else class="display-view">
-                <div class="display-heading">
-                    <div>
+                <div class="display-heading monitor-heading">
+                    <div v-if="isAdmin">
+                        <h1>Admin</h1>
+                        <p class="display-subtitle">Køleskab 01</p>
+                    </div>
+                    <div v-else>
                         <p class="location">Kantinen</p>
                         <h1>Køleskab 01</h1>
                     </div>
-                    <span v-if="measurementSource" class="demo-label" v-text="measurementSource"></span>
+                    <div class="heading-aside">
+                        <span v-if="measurementSource" class="demo-label" v-text="measurementSource"></span>
+                        <section class="weather-display" aria-label="Aktuelle vejrforhold">
+                            <div v-if="weatherRequestState === 'ready' && weather" class="weather-content">
+                                <span class="weather-icon" aria-hidden="true">{{ weatherIcon }}</span>
+                                <div class="weather-location">
+                                    <span>Vejret udenfor</span>
+                                    <strong>{{ weather.location }} · {{ weatherDescription }}</strong>
+                                </div>
+
+                                <dl class="weather-readings">
+                                    <div>
+                                        <dt>Temperatur</dt>
+                                        <dd class="weather-value">
+                                            {{ weather.temperature.toLocaleString('da-DK', {
+                                                minimumFractionDigits: 1,
+                                                maximumFractionDigits: 1
+                                            }) }} °C
+                                        </dd>
+                                    </div>
+                                    <div>
+                                        <dt>Luftfugtighed</dt>
+                                        <dd class="weather-value">
+                                            {{ weather.humidity.toLocaleString('da-DK', {
+                                                maximumFractionDigits: 1
+                                            }) }} %
+                                        </dd>
+                                    </div>
+                                </dl>
+
+                                <p class="weather-time">
+                                    Vejrdata fra {{ weatherTime }}
+                                </p>
+                            </div>
+
+                            <p v-else-if="weatherRequestState === 'loading'">
+                                Henter vejrdata...
+                            </p>
+
+                            <p v-else>
+                                Vejrdata er midlertidigt utilgængelige.
+                            </p>
+                        </section>
+                    </div>
                 </div>
 
                 <section class="monitor" aria-label="Køleskabets målinger">
@@ -251,57 +298,9 @@
                         </section>
                     </div>
                 </section>
-                <section class="weather-display" aria-label="Aktuelle vejrforhold">
-
-                    <div v-if="weatherRequestState === 'ready' && weather" class="weather-content">
-                        <span class="weather-icon" aria-hidden="true">{{ weatherIcon }}</span>
-                        <div class="weather-location">
-                            <strong>{{ weather.location }} · {{ weatherDescription }}</strong>
-                            <span>Vejret udenfor</span>
-                        </div>
-
-                        <div class="weather-readings">
-                            <strong class="weather-temperature">
-                                {{ weather.temperature.toLocaleString('da-DK', {
-                                minimumFractionDigits: 1,
-                                maximumFractionDigits: 1
-                                }) }} °C
-                            </strong>
-
-                            <span>
-                                Luftfugtighed: {{ weather.humidity.toLocaleString('da-DK', {
-                                maximumFractionDigits: 1
-                                }) }} %
-                            </span>
-                        </div>
-
-                        <p class="weather-time">
-                            Vejrdata fra {{ weatherTime }}
-                        </p>
-                    </div>
-
-                    <p v-else-if="weatherRequestState === 'loading'">
-                        Henter vejrdata...
-                    </p>
-
-                    <p v-else>
-                        Vejrdata er midlertidigt utilgængelige.
-                    </p>
-
-                </section>
             </div>
 
-            <footer class="display-footer">
-                <p class="last-reading">
-                    <span class="icon icon-clock" aria-hidden="true"></span>
-                    <span>Seneste måling <strong v-text="lastMeasurementTime">Intet tidspunkt endnu</strong></span>
-                </p>
-                <ul class="status-key" aria-label="Betydning af statussymboler">
-                    <li data-status="optimal"><span class="status-check" aria-hidden="true"></span>Optimal</li>
-                    <li data-status="warning"><span class="warning-symbol" aria-hidden="true"></span>Advarsel</li>
-                    <li data-status="alarm"><span class="alarm-symbol" aria-hidden="true"></span>Alarm</li>
-                </ul>
-            </footer>
+            <footer class="display-footer"></footer>
         </main>
     </div>
 </body>
