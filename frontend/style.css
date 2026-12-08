@@ -759,4 +759,59 @@ h1:focus {
 
 .alarm-countdown strong {
     font-variant-numeric: tabular-nums;
+}/* Weather display */
+
+.weather-display {
+    padding: .85rem var(--screen-padding);
+    border-top: 1px solid var(--divider);
+    background: var(--panel);
+}
+
+.weather-content {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .6rem 1.5rem;
+}
+
+.weather-location,
+.weather-readings {
+    display: flex;
+    flex-direction: column;
+    gap: .2rem;
+}
+
+.weather-readings {
+    text-align: right;
+}
+
+.weather-temperature {
+    font-size: clamp(1.5rem, 3vw, 2rem);
+    font-weight: 720;
+    font-variant-numeric: tabular-nums;
+}
+
+.weather-location span,
+.weather-readings span,
+.weather-time {
+    color: var(--muted);
+    font-size: .85rem;
+}
+
+.weather-display p {
+    margin: 0;
+}
+
+.weather-time {
+    flex-basis: 100%;
+}
+.weather-icon {
+    font-size: clamp(2rem, 5vw, 3rem);
+    line-height: 1;
+    flex: none;
+}
+
+.weather-location {
+    flex: 1;
 }

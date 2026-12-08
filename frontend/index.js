@@ -3,6 +3,7 @@ const latestMeasurementUrl = new URL("/api/measurements/latest", apiBaseUrl).hre
 const intervalUrl = new URL("/api/interval", apiBaseUrl).href;
 const loginUrl = new URL("/api/login/login", apiBaseUrl).href;
 const resetIntervalUrl = new URL("/api/interval/reset", apiBaseUrl).href;
+const weatherUrl = new URL("/api/weather", apiBaseUrl).href;
 
 function getReadingStatus(value, minimum, maximum, warningMargin) {
     if (!Number.isFinite(value)) {
@@ -44,6 +45,10 @@ Vue.createApp({
             intervalRevision: 0,
             requestState: "loading",
             pollTimer: null,
+            weather: null,
+            weatherRequestState: "loading",
+            weatherPollTimer: null,
+            alarmSilenced: false,
             isAdmin: false,
             adminToken: null,
             loginOpen: false,
@@ -58,6 +63,72 @@ Vue.createApp({
         };
     },
     computed: {
+        weatherTime() {
+            if (!this.weather || !this.weather.timestamp) {
+                return "";
+            }
+
+            const date = this.weather.timestamp.slice(0, 10);
+            const time = this.weather.timestamp.slice(11, 16);
+
+            return date.split("-").reverse().join("-") + " kl. " + time;
+        },
+        weatherDescription() {
+            if (!this.weather) {
+                return "";
+            }
+            const descriptions = {
+                0: "Klart",
+                1: "Mest klart",
+                2: "Delvist skyet",
+                3: "Overskyet",
+                45: "Tåge",
+                48: "Rimtåge",
+                51: "Finregn",
+                53: "Finregn",
+                55: "Kraftig finregn",
+                56: "Frysende finregn",
+                57: "Frysende finregn",
+                61: "Let regn",
+                63: "Regn",
+                65: "Kraftig regn",
+                66: "Frysende regn",
+                67: "Frysende regn",
+                71: "Let sne",
+                73: "Sne",
+                75: "Kraftig sne",
+                77: "Snekorn",
+                80: "Lette regnbyger",
+                81: "Regnbyger",
+                82: "Kraftige regnbyger",
+                85: "Snebyger",
+                86: "Kraftige snebyger",
+                95: "Torden",
+                96: "Torden med hagl",
+                99: "Torden med kraftige hagl"
+            };
+
+            return descriptions[this.weather.weatherCode] ?? "Ukendt vejrtilstand";
+        },
+        weatherIcon() {
+            if (!this.weather) {
+                return "";
+            }
+
+            const code = this.weather.weatherCode;
+
+            if (code === 0 || code === 1) return "☀";
+            if (code === 2) return "⛅";
+            if (code === 3) return "☁";
+            if (code === 45 || code === 48) return "🌫";
+            if (code >= 51 && code <= 67) return "🌧";
+            if (code >= 71 && code <= 77) return "❄";
+            if (code >= 80 && code <= 82) return "🌦";
+            if (code === 85 || code === 86) return "❄";
+            if (code >= 95 && code <= 99) return "⛈";
+
+            return "";
+        },
         temperature() {
             return this.measurement?.temperature;
         },
@@ -153,9 +224,12 @@ Vue.createApp({
         }
         this.refreshDisplay();
         this.pollTimer = window.setInterval(() => this.refreshDisplay(), 10000);
+        this.refreshWeather();
+        this.weatherPollTimer = window.setInterval(() => this.refreshWeather(), 30 * 60 * 1000);
     },
     beforeUnmount() {
         window.clearInterval(this.pollTimer);
+        window.clearInterval(this.weatherPollTimer);
         window.clearTimeout(this.sessionTimer);
         this.clearAlarmSnooze();
         this.stopAlarmSound();
@@ -334,45 +408,65 @@ Vue.createApp({
                     headers: { Authorization: `Bearer ${this.adminToken}` }
                 });
 
-this.intervalRevision++;
-this.intervals = data;
-this.closeIntervalEditor();
-this.intervalSaveMessage = "Grænserne er gemt.";
+                this.intervalRevision++;
+                this.intervals = data;
+                this.closeIntervalEditor();
+                this.intervalSaveMessage = "Grænserne er gemt.";
             } catch (error) {
-    if (error.response?.status === 401) {
-        this.sessionExpired();
-        return;
-    }
-    const message = error.response?.data;
-    this.intervalSaveMessage = typeof message === "string" && message
-        ? message
-        : "Grænserne kunne ikke gemmes.";
-} finally {
-    this.intervalSaving = false;
-}
+                if (error.response?.status === 401) {
+                    this.sessionExpired();
+                    return;
+                }
+                const message = error.response?.data;
+                this.intervalSaveMessage = typeof message === "string" && message
+                    ? message
+                    : "Grænserne kunne ikke gemmes.";
+            } finally {
+                this.intervalSaving = false;
+            }
+        },
+        async refreshWeather() {
+            try {
+                const { data } = await axios.get(weatherUrl, { timeout: 15000 });
+                this.weather = data;
+                this.weatherRequestState = "ready";
+            } catch (error) {
+                this.weather = null;
+                this.weatherRequestState = "error";
+            }
+        },
+        async refreshWeather() {
+            try {
+                const { data } = await axios.get(weatherUrl, { timeout: 15000 });
+                this.weather = data;
+                this.weatherRequestState = "ready";
+            } catch (error) {
+                this.weather = null;
+                this.weatherRequestState = "error";
+            }
         },
         async refreshDisplay() {
-    const revision = this.intervalRevision;
-    const [measurementResult, intervalResult] = await Promise.allSettled([
-        axios.get(latestMeasurementUrl, { timeout: 5000 }),
-        axios.get(intervalUrl, { timeout: 5000 })
-    ]);
+            const revision = this.intervalRevision;
+            const [measurementResult, intervalResult] = await Promise.allSettled([
+                axios.get(latestMeasurementUrl, { timeout: 5000 }),
+                axios.get(intervalUrl, { timeout: 5000 })
+            ]);
 
-    if (revision === this.intervalRevision) {
-        this.intervals = intervalResult.status === "fulfilled"
-            ? intervalResult.value.data
-            : null;
-    }
+            if (revision === this.intervalRevision) {
+                this.intervals = intervalResult.status === "fulfilled"
+                    ? intervalResult.value.data
+                    : null;
+            }
 
-    if (measurementResult.status === "rejected") {
-        this.measurement = null;
-        this.requestState = "error";
-        return;
-    }
+            if (measurementResult.status === "rejected") {
+                this.measurement = null;
+                this.requestState = "error";
+                return;
+            }
 
-    const response = measurementResult.value;
-    this.measurement = response.status === 204 ? null : response.data;
-    this.requestState = "ready";
-}
+            const response = measurementResult.value;
+            this.measurement = response.status === 204 ? null : response.data;
+            this.requestState = "ready";
+        }
     }
 }).mount("#app");

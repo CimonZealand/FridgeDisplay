@@ -164,6 +164,7 @@
 
                                 </div>
                             </div>
+
                         </div>
                     </div>
 
@@ -242,6 +243,44 @@
                             </span>
                         </section>
                     </div>
+                </section>
+                <section class="weather-display" aria-label="Aktuelle vejrforhold">
+
+                    <div v-if="weatherRequestState === 'ready' && weather" class="weather-content">
+                        <span class="weather-icon" aria-hidden="true">{{ weatherIcon }}</span>
+                        <div class="weather-location">
+                            <strong>{{ weather.location }} · {{ weatherDescription }}</strong>
+                            <span>Vejret udenfor</span>
+                        </div>
+
+                        <div class="weather-readings">
+                            <strong class="weather-temperature">
+                                {{ weather.temperature.toLocaleString('da-DK', {
+                                minimumFractionDigits: 1,
+                                maximumFractionDigits: 1
+                                }) }} °C
+                            </strong>
+
+                            <span>
+                                Luftfugtighed: {{ weather.humidity.toLocaleString('da-DK', {
+                                maximumFractionDigits: 1
+                                }) }} %
+                            </span>
+                        </div>
+
+                        <p class="weather-time">
+                            Vejrdata fra {{ weatherTime }}
+                        </p>
+                    </div>
+
+                    <p v-else-if="weatherRequestState === 'loading'">
+                        Henter vejrdata...
+                    </p>
+
+                    <p v-else>
+                        Vejrdata er midlertidigt utilgængelige.
+                    </p>
+
                 </section>
             </div>
 
