@@ -34,6 +34,8 @@ namespace FridgeDisplay.Controllers
         [ProducesResponseType(StatusCodes.Status201Created)]
         public ActionResult<Measurement> Post([FromBody] Measurement value)
         {
+            value.Timestamp = DateTime.UtcNow;
+
             var addedMeasurement = _measurementRepository.AddMeasurement(value);
             return StatusCode(201, addedMeasurement);
         }

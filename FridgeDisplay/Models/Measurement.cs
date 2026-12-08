@@ -8,6 +8,7 @@ namespace FridgeDisplay.Models
         public double Temperature { get; set; }
         public double Humidity { get; set; }
         public bool DoorClosed { get; set; } = true;
+        public DateTime? Timestamp { get; set; } 
 
         [NotMapped]
         public bool IsTestData { get; internal set; } 
