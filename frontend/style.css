@@ -115,7 +115,8 @@ input {
 }
 
 .admin-button:focus-visible,
-.interval-pair input:focus-visible {
+.interval-pair input:focus-visible,
+.login-fields input:focus-visible {
     outline: 2px solid #18765a;
     outline-offset: 3px;
 }
@@ -124,6 +125,39 @@ input {
     border-color: #116447;
     background: #116447;
     color: #fff;
+}
+
+.lock-button {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+    border-radius: 50%;
+}
+
+.lock-button svg {
+    overflow: visible;
+}
+
+.lock-shackle {
+    transform-box: fill-box;
+    transform-origin: 0% 50%;
+    transition: transform .35s ease;
+}
+
+.lock-button:hover .lock-shackle {
+    transform: translateY(-1.5px);
+}
+
+.lock-button.is-open .lock-shackle {
+    transform: translateY(-3px) rotateY(180deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .lock-shackle {
+        transition: none;
+    }
 }
 
 .display-view,
@@ -368,11 +402,18 @@ h1:focus {
 }
 
 @keyframes reading-signal-float {
-    0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(-.45rem); }
+
+    0%,
+    100% {
+        transform: translateY(0);
+    }
+
+    50% {
+        transform: translateY(-.45rem);
+    }
 }
 
-.reading + .reading {
+.reading+.reading {
     border-left: 1px solid var(--divider);
 }
 
@@ -510,7 +551,8 @@ h1:focus {
     gap: .65rem;
 }
 
-.interval-pair label {
+.interval-pair label,
+.login-fields label {
     display: grid;
     gap: .35rem;
     color: var(--muted);
@@ -518,7 +560,8 @@ h1:focus {
     font-weight: 650;
 }
 
-.interval-pair input {
+.interval-pair input,
+.login-fields input {
     width: 100%;
     min-width: 0;
     min-height: 3rem;
@@ -529,6 +572,22 @@ h1:focus {
     color: #172f2c;
     font-size: 1.15rem;
     font-variant-numeric: tabular-nums;
+}
+
+.login-fields {
+    grid-template-columns: minmax(0, 1fr);
+    width: min(100%, 26rem);
+    margin-inline: auto;
+}
+
+.login-fields fieldset {
+
+    display: grid;
+    gap: .9rem;
+}
+
+.login-error {
+    text-align: center;
 }
 
 .editor-footer {
@@ -621,13 +680,15 @@ h1:focus {
     }
 }
 
-@media (orientation: portrait), (max-width: 47.5rem) {
+@media (orientation: portrait),
+(max-width: 47.5rem) {
+
     .readings,
     .interval-fields {
         grid-template-columns: minmax(0, 1fr);
     }
 
-    .reading + .reading {
+    .reading+.reading {
         border-top: 1px solid var(--divider);
         border-left: 0;
     }
@@ -665,7 +726,7 @@ h1:focus {
 
 .alarm-pause-button:hover:not(:disabled),
 .alarm-stop-button:active {
-      background: #851e27;
+    background: #851e27;
     border-color: #851e27;
 }
 
@@ -732,7 +793,8 @@ h1:focus {
 }
 
 .display-shell[data-status="alarm"] .admin-button:focus-visible,
-.display-shell[data-status="alarm"] .interval-pair input:focus-visible {
+.display-shell[data-status="alarm"] .interval-pair input:focus-visible,
+.display-shell[data-status="alarm"] .login-fields input:focus-visible {
     outline-color: #fff;
 }
 
@@ -759,7 +821,9 @@ h1:focus {
 
 .alarm-countdown strong {
     font-variant-numeric: tabular-nums;
-}/* Weather display */
+}
+
+/* Weather display */
 
 .weather-display {
     padding: .85rem var(--screen-padding);
@@ -806,6 +870,7 @@ h1:focus {
 .weather-time {
     flex-basis: 100%;
 }
+
 .weather-icon {
     font-size: clamp(2rem, 5vw, 3rem);
     line-height: 1;
