@@ -306,7 +306,7 @@ async login() {
         }
     }
 },
-        },
+        
         logout() {
             window.clearTimeout(this.sessionTimer);
             this.isAdmin = false;
