@@ -2,6 +2,7 @@ const apiBaseUrl = document.getElementById("app").dataset.apiBaseUrl;
 const latestMeasurementUrl = new URL("/api/measurements/latest", apiBaseUrl).href;
 const intervalUrl = new URL("/api/interval", apiBaseUrl).href;
 const loginUrl = new URL("/api/login/login", apiBaseUrl).href;
+const passwordUrl = new URL("/api/login/password", apiBaseUrl).href;
 const resetIntervalUrl = new URL("/api/interval/reset", apiBaseUrl).href;
 const weatherUrl = new URL("/api/weather", apiBaseUrl).href;
 
@@ -54,6 +55,9 @@ Vue.createApp({
             loginOpen: false,
             loginForm: { userName: "", password: "" },
             loginError: "",
+            passwordOpen: false,
+            passwordForm: { oldPassword: "", newPassword: "", repeatPassword: "" },
+            passwordError: "",
             sessionTimer: null,
 
             // De tre nedenstående værdier gemmer alarmens tilstand
@@ -309,11 +313,45 @@ Vue.createApp({
             }
         },
 
+        openPasswordEditor() {
+            this.passwordForm = { oldPassword: "", newPassword: "", repeatPassword: "" };
+            this.passwordError = "";
+            this.passwordOpen = true;
+        },
+        closePasswordEditor() {
+            this.passwordOpen = false;
+        },
+        async changePassword() {
+            if (this.passwordForm.newPassword !== this.passwordForm.repeatPassword) {
+                this.passwordError = "De to nye adgangskoder er ikke ens.";
+                return;
+            }
+
+            try {
+                await axios.put(passwordUrl, {
+                    userName: "admin",
+                    oldPassword: this.passwordForm.oldPassword,
+                    newPassword: this.passwordForm.newPassword
+                }, {
+                    headers: { Authorization: `Bearer ${this.adminToken}` }
+                });
+                this.passwordOpen = false;
+                this.intervalSaveMessage = "Adgangskoden er ændret.";
+            } catch (error) {
+                if (error.response?.status === 401) {
+                    this.passwordError = "Den nuværende adgangskode er forkert.";
+                } else {
+                    this.passwordError = "Adgangskoden kunne ikke ændres. Prøv igen.";
+                }
+            }
+        },
+
         logout() {
             window.clearTimeout(this.sessionTimer);
             this.isAdmin = false;
             this.adminToken = null;
             this.intervalDraft = null;
+            this.passwordOpen = false;
             sessionStorage.removeItem("adminToken");
             sessionStorage.removeItem("adminExpires");
 
