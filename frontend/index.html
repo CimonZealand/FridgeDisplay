@@ -10,6 +10,7 @@
     <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js" defer></script>
     <script src="index.js" defer></script>
 </head>
+
 <body>
     <div id="app" data-api-base-url="https://fridgeaid-csdahrcgdxg3eycv.germanywestcentral-01.azurewebsites.net"
         v-cloak>
@@ -122,8 +123,8 @@
                                         <dt>Temperatur</dt>
                                         <dd class="weather-value">
                                             {{ weather.temperature.toLocaleString('da-DK', {
-                                                minimumFractionDigits: 1,
-                                                maximumFractionDigits: 1
+                                            minimumFractionDigits: 1,
+                                            maximumFractionDigits: 1
                                             }) }} °C
                                         </dd>
                                     </div>
@@ -131,7 +132,7 @@
                                         <dt>Luftfugtighed</dt>
                                         <dd class="weather-value">
                                             {{ weather.humidity.toLocaleString('da-DK', {
-                                                maximumFractionDigits: 1
+                                            maximumFractionDigits: 1
                                             }) }} %
                                         </dd>
                                     </div>
@@ -298,9 +299,16 @@
                         </section>
                     </div>
                 </section>
+
+                <Transition name="warning" appear>
+                    <footer v-if="measurementIsStale" class="display-footer measurement-warning" role="alert">
+                        <span class="warning-symbol" aria-hidden="true"></span>
+                        <span>Vi modtager ikke nye målinger fra køleskabet. Undersøg målerens forbindelse.</span>
+                    </footer>
+                </Transition>
+
             </div>
 
-            <footer class="display-footer"></footer>
         </main>
     </div>
 </body>
