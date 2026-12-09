@@ -10,6 +10,7 @@
     <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js" defer></script>
     <script src="index.js" defer></script>
 </head>
+
 <body>
     <div id="app" data-api-base-url="https://fridgeaid-csdahrcgdxg3eycv.germanywestcentral-01.azurewebsites.net"
         v-cloak>
@@ -39,6 +40,38 @@
                         <div class="editor-actions">
                             <button class="admin-button" type="button" @click="closeLogin">Luk</button>
                             <button class="admin-button primary-button" type="submit">Log ind</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div v-else-if="passwordOpen" class="display-view settings-view">
+                <div class="display-heading">
+                    <div>
+                        <p class="location">Køleskab 01</p>
+                        <h1>Skift adgangskode</h1>
+                    </div>
+                </div>
+                <form class="interval-editor" @submit.prevent="changePassword">
+                    <div class="interval-fields login-fields">
+                        <fieldset>
+                            <legend>Administrator</legend>
+                            <label>Nuværende adgangskode
+                                <input type="password" v-model="passwordForm.oldPassword" required>
+                            </label>
+                            <label>Ny adgangskode (mindst 8 tegn)
+                                <input type="password" v-model="passwordForm.newPassword" minlength="8" required>
+                            </label>
+                            <label>Gentag ny adgangskode
+                                <input type="password" v-model="passwordForm.repeatPassword" minlength="8" required>
+                            </label>
+                        </fieldset>
+                        <p v-if="passwordError" class="editor-message login-error" role="alert" v-text="passwordError">
+                        </p>
+                    </div>
+                    <div class="editor-footer">
+                        <div class="editor-actions">
+                            <button class="admin-button" type="button" @click="closePasswordEditor">Luk</button>
+                            <button class="admin-button primary-button" type="submit">Gem</button>
                         </div>
                     </div>
                 </form>
@@ -122,8 +155,8 @@
                                         <dt>Temperatur</dt>
                                         <dd class="weather-value">
                                             {{ weather.temperature.toLocaleString('da-DK', {
-                                                minimumFractionDigits: 1,
-                                                maximumFractionDigits: 1
+                                            minimumFractionDigits: 1,
+                                            maximumFractionDigits: 1
                                             }) }} °C
                                         </dd>
                                     </div>
@@ -131,7 +164,7 @@
                                         <dt>Luftfugtighed</dt>
                                         <dd class="weather-value">
                                             {{ weather.humidity.toLocaleString('da-DK', {
-                                                maximumFractionDigits: 1
+                                            maximumFractionDigits: 1
                                             }) }} %
                                         </dd>
                                     </div>
@@ -178,10 +211,12 @@
                                     :disabled="!intervals || intervalSaving" @click="openIntervalEditor">
                                     Indstil grænser
                                 </button>
-
                                 <button v-if="isAdmin" class="admin-button" type="button" :disabled="intervalSaving"
                                     @click="resetIntervals">
                                     Nulstil grænser
+                                </button>
+                                <button v-if="isAdmin" class="admin-button" type="button" @click="openPasswordEditor">
+                                    Skift adgangskode
                                 </button>
                                 <button class="admin-button lock-button"
                                     :class="{ 'primary-button': isAdmin, 'is-open': isAdmin }" type="button"
