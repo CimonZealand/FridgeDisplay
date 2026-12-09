@@ -333,9 +333,16 @@
                         </section>
                     </div>
                 </section>
+
+                <Transition name="warning" appear>
+                    <footer v-if="measurementIsStale" class="display-footer measurement-warning" role="alert">
+                        <span class="warning-symbol" aria-hidden="true"></span>
+                        <span>Vi modtager ikke nye målinger fra køleskabet. Undersøg målerens forbindelse.</span>
+                    </footer>
+                </Transition>
+
             </div>
 
-            <footer class="display-footer"></footer>
         </main>
     </div>
 </body>
