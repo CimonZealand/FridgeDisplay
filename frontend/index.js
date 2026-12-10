@@ -55,6 +55,7 @@ Vue.createApp({
             loginOpen: false,
             loginForm: { userName: "", password: "" },
             loginError: "",
+            showPassword: false,
             passwordOpen: false,
             passwordForm: { oldPassword: "", newPassword: "", repeatPassword: "" },
             passwordError: "",
@@ -285,6 +286,7 @@ Vue.createApp({
         openLogin() {
             this.loginForm = { userName: "", password: "" };
             this.loginError = "";
+            this.showPassword = false;
             this.loginOpen = true;
         },
         closeLogin() {
