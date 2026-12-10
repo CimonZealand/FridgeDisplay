@@ -49,7 +49,6 @@ Vue.createApp({
             weather: null,
             weatherRequestState: "loading",
             weatherPollTimer: null,
-            alarmSilenced: false,
             isAdmin: false,
             adminToken: null,
             loginOpen: false,
@@ -476,16 +475,7 @@ Vue.createApp({
                 this.intervalSaving = false;
             }
         },
-        async refreshWeather() {
-            try {
-                const { data } = await axios.get(weatherUrl, { timeout: 15000 });
-                this.weather = data;
-                this.weatherRequestState = "ready";
-            } catch (error) {
-                this.weather = null;
-                this.weatherRequestState = "error";
-            }
-        },
+       
         async refreshWeather() {
             try {
                 const { data } = await axios.get(weatherUrl, { timeout: 15000 });
