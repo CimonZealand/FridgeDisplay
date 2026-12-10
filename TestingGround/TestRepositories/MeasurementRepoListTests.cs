@@ -113,5 +113,51 @@ namespace TestingGround.TestRepositories
             //Assert
             Assert.Null(result);
         }
+
+        [Fact]
+        public void AddMeasurement_AssignsTimestampWhenMissing()
+        {
+            // Arrange
+            var repository = new MeasurementsRepoList();
+            var measurement = new Measurement
+            {
+                Temperature = 20.5,
+                Humidity = 50,
+                DoorClosed = true
+            };
+
+            var before = DateTime.UtcNow;
+
+            // Act
+            var result = repository.AddMeasurement(measurement);
+
+            var after = DateTime.UtcNow;
+
+            // Assert
+            Assert.NotNull(result.Timestamp);
+            Assert.InRange(result.Timestamp.Value, before, after);
+        }
+
+        [Fact]
+        public void AddMeasurement_DoesNotOverwriteExistingTimestamp()
+        {
+            // Arrange
+            var repository = new MeasurementsRepoList();
+            var originalTimestamp = new DateTime(2026, 12, 1, 12, 0, 0, DateTimeKind.Utc);
+
+            var measurement = new Measurement
+            {
+                Temperature = 20.5,
+                Humidity = 50,
+                DoorClosed = true,
+                Timestamp = originalTimestamp
+            };
+
+            // Act
+            var result = repository.AddMeasurement(measurement);
+
+            // Assert
+            Assert.Equal(originalTimestamp, result.Timestamp);
+        }
     }
 }

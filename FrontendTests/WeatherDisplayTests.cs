@@ -47,10 +47,10 @@ public class WeatherDisplayTests
             driver, TimeSpan.FromSeconds(20));
 
         driver.ExecuteCdpCommand("Network.enable",
-            new Dictionary<string, object>());
+            new Dictionary<string, object?>());
 
         driver.ExecuteCdpCommand("Network.setBlockedURLs",
-            new Dictionary<string, object>
+            new Dictionary<string, object?>
             {
                 { "urls", new[] { "*/api/weather*" } }
             });
