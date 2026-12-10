@@ -2,6 +2,7 @@ const apiBaseUrl = document.getElementById("app").dataset.apiBaseUrl;
 const latestMeasurementUrl = new URL("/api/measurements/latest", apiBaseUrl).href;
 const intervalUrl = new URL("/api/interval", apiBaseUrl).href;
 const loginUrl = new URL("/api/login/login", apiBaseUrl).href;
+const passwordUrl = new URL("/api/login/password", apiBaseUrl).href;
 const resetIntervalUrl = new URL("/api/interval/reset", apiBaseUrl).href;
 const weatherUrl = new URL("/api/weather", apiBaseUrl).href;
 
@@ -54,6 +55,10 @@ Vue.createApp({
             loginOpen: false,
             loginForm: { userName: "", password: "" },
             loginError: "",
+            showPassword: false,
+            passwordOpen: false,
+            passwordForm: { oldPassword: "", newPassword: "", repeatPassword: "" },
+            passwordError: "",
             sessionTimer: null,
 
             // De tre nedenstående værdier gemmer alarmens tilstand
@@ -139,26 +144,28 @@ Vue.createApp({
         measurementSource() {
             return this.measurement?.isTestData === true ? "Testdata" : null;
         },
-        lastMeasurementTime() {
+        measurementIsStale() {
             if (!this.measurement) {
-                return "Intet tidspunkt endnu";
+                return true;
             }
 
-            const measuredAt = this.measurement.measuredAt;
-            if (typeof measuredAt !== "string" || !/(?:Z|[+-]\d{2}:\d{2})$/i.test(measuredAt)) {
-                return "Tidspunkt ukendt";
+            const measuredAt = this.measurement.timestamp;
+
+            if (!measuredAt) {
+                return true;
             }
 
-            const date = new Date(measuredAt);
-            if (Number.isNaN(date.getTime())) {
-                return "Tidspunkt ukendt";
-            }
+            const measuredAtUtc = measuredAt + "Z";
+            const measurementTime = new Date(measuredAtUtc).getTime();
 
-            return date.toLocaleString("da-DK", {
-                dateStyle: "short",
-                timeStyle: "short",
-                timeZone: "Europe/Copenhagen"
-            });
+            const currentTime = Date.now();
+            const age = currentTime - measurementTime;
+
+            if (age >= 5 * 60 * 1000) {
+                return true;
+            } else {
+                return false;
+            }
         },
         temperatureInterval() {
             return formatInterval(this.intervals?.minTemperature, this.intervals?.maxTemperature, "°C");
@@ -278,40 +285,75 @@ Vue.createApp({
             this.stopAlarmSound();
         },
 
-       openLogin() {
-    this.loginForm = { userName: "", password: "" };
-    this.loginError = "";
-    this.loginOpen = true;
-},
-closeLogin() {
-    this.loginOpen = false;
-},
-async login() {
-    try {
-        const response = await axios.post(loginUrl, this.loginForm);
-        this.adminToken = response.data.access_token;
-        sessionStorage.setItem("adminToken", this.adminToken);
-        sessionStorage.setItem("adminExpires", Date.now() + 30 * 60 * 1000);
-        this.isAdmin = true;
-        this.loginOpen = false;
-        this.loginError = "";
-        this.intervalSaveMessage = "";
-        this.sessionTimer = window.setTimeout(() => this.sessionExpired(), 30 * 60 * 1000);
-    } catch (error) {
-        this.loginForm.password = "";
-        if (error.response?.status === 401) {
-            this.loginError = "Forkert brugernavn eller adgangskode.";
-        } else {
-            this.loginError = "Kunne ikke logge ind. Prøv igen senere.";
-        }
-    }
-},
-        
+        openLogin() {
+            this.loginForm = { userName: "", password: "" };
+            this.loginError = "";
+            this.showPassword = false;
+            this.loginOpen = true;
+        },
+        closeLogin() {
+            this.loginOpen = false;
+        },
+        async login() {
+            try {
+                const response = await axios.post(loginUrl, this.loginForm);
+                this.adminToken = response.data.access_token;
+                sessionStorage.setItem("adminToken", this.adminToken);
+                sessionStorage.setItem("adminExpires", Date.now() + 30 * 60 * 1000);
+                this.isAdmin = true;
+                this.loginOpen = false;
+                this.loginError = "";
+                this.intervalSaveMessage = "";
+                this.sessionTimer = window.setTimeout(() => this.sessionExpired(), 30 * 60 * 1000);
+            } catch (error) {
+                this.loginForm.password = "";
+                if (error.response?.status === 401) {
+                    this.loginError = "Forkert brugernavn eller adgangskode.";
+                } else {
+                    this.loginError = "Kunne ikke logge ind. Prøv igen senere.";
+                }
+            }
+        },
+
+        openPasswordEditor() {
+            this.passwordForm = { oldPassword: "", newPassword: "", repeatPassword: "" };
+            this.passwordError = "";
+            this.passwordOpen = true;
+        },
+        closePasswordEditor() {
+            this.passwordOpen = false;
+        },
+        async changePassword() {
+            if (this.passwordForm.newPassword !== this.passwordForm.repeatPassword) {
+                this.passwordError = "De to nye adgangskoder er ikke ens.";
+                return;
+            }
+
+            try {
+                await axios.put(passwordUrl, {
+                    userName: "admin",
+                    oldPassword: this.passwordForm.oldPassword,
+                    newPassword: this.passwordForm.newPassword
+                }, {
+                    headers: { Authorization: `Bearer ${this.adminToken}` }
+                });
+                this.passwordOpen = false;
+                this.intervalSaveMessage = "Adgangskoden er ændret.";
+            } catch (error) {
+                if (error.response?.status === 401) {
+                    this.passwordError = "Den nuværende adgangskode er forkert.";
+                } else {
+                    this.passwordError = "Adgangskoden kunne ikke ændres. Prøv igen.";
+                }
+            }
+        },
+
         logout() {
             window.clearTimeout(this.sessionTimer);
             this.isAdmin = false;
             this.adminToken = null;
             this.intervalDraft = null;
+            this.passwordOpen = false;
             sessionStorage.removeItem("adminToken");
             sessionStorage.removeItem("adminExpires");
 

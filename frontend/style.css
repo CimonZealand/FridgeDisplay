@@ -567,6 +567,44 @@ h1:focus {
     text-align: center;
 }
 
+.password-field {
+    position: relative;
+    display: block;
+}
+
+.login-fields .password-field input {
+    padding-right: 3rem;
+}
+
+.show-password-button {
+    position: absolute;
+    top: 50%;
+    right: .4rem;
+    display: grid;
+    place-items: center;
+    width: 2.4rem;
+    height: 2.4rem;
+    padding: 0;
+    transform: translateY(-50%);
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    touch-action: none;
+    user-select: none;
+}
+
+.show-password-button:active {
+    background: #e8f5ee;
+    color: var(--optimal);
+}
+
+.show-password-button:focus-visible {
+    outline: 2px solid #18765a;
+    outline-offset: 2px;
+}
+
 .editor-footer {
     display: flex;
     flex-wrap: wrap;
@@ -816,7 +854,7 @@ h1:focus {
 }
 
 .weather-location,
-.weather-readings > div {
+.weather-readings>div {
     display: grid;
     gap: .16rem;
 }
@@ -866,20 +904,70 @@ h1:focus {
     .heading-aside {
         justify-content: flex-start;
     }
-.weather-icon {
-    font-size: clamp(2rem, 5vw, 3rem);
-    line-height: 1;
-    flex: none;
+
+    .weather-icon {
+        font-size: clamp(2rem, 5vw, 3rem);
+        line-height: 1;
+        flex: none;
+    }
+
+    @media (max-width: 23rem) {
+        .weather-content {
+            grid-template-columns: auto minmax(0, 1fr);
+        }
+
+        .weather-readings {
+            grid-column: 2;
+            padding-inline-start: 0;
+            border-inline-start: 0;
+        }
+    }
+}
 }
 
-@media (max-width: 23rem) {
-    .weather-content {
-        grid-template-columns: auto minmax(0, 1fr);
-    }
+/* Measurement warning */
 
-    .weather-readings {
-        grid-column: 2;
-        padding-inline-start: 0;
-        border-inline-start: 0;
-    }
+.measurement-warning {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1.5rem;
+    background: #fff0c2;
+    color: #633d00;
+    border-top: 3px solid #d99a00;
+    font-weight: 800;
+    font-size: 2rem;
+    min-height: 8rem;
+    padding: 1.5rem;
+    text-align: center;
+}
+
+.measurement-warning .warning-symbol {
+    --warning-symbol-size: 5rem;
+}
+.warning-enter-active,
+.warning-leave-active {
+    overflow: hidden;
+    transition: max-height .8s ease,
+                padding .8s ease,
+                opacity .6s ease,
+                transform .8s ease;
+}
+
+.warning-enter-from,
+.warning-leave-to {
+    max-height: 0;
+    padding-top: 0;
+    padding-bottom: 0;
+    opacity: 0;
+    transform: translateY(100%);
+}
+
+.warning-enter-to,
+.warning-leave-from {
+    max-height: 14rem;
+    padding-top: 1.5rem;
+    padding-bottom: 1.5rem;
+    opacity: 1;
+    transform: translateY(0);
 }

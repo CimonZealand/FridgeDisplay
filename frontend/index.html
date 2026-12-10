@@ -10,6 +10,7 @@
     <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js" defer></script>
     <script src="index.js" defer></script>
 </head>
+
 <body>
     <div id="app" data-api-base-url="https://fridgeaid-csdahrcgdxg3eycv.germanywestcentral-01.azurewebsites.net"
         v-cloak>
@@ -30,7 +31,24 @@
                                 <input type="text" v-model="loginForm.userName" required>
                             </label>
                             <label>Adgangskode
-                                <input type="password" v-model="loginForm.password" required>
+                                <span class="password-field">
+                                    <input :type="showPassword ? 'text' : 'password'" v-model="loginForm.password"
+                                        required>
+                                    <button class="show-password-button" type="button"
+                                        aria-label="Vis adgangskode, mens knappen holdes nede"
+                                        title="Hold nede for at se adgangskoden" @pointerdown="showPassword = true"
+                                        @pointerup="showPassword = false" @pointerleave="showPassword = false"
+                                        @pointercancel="showPassword = false"
+                                        @keydown.space.prevent="showPassword = true" @keyup.space="showPassword = false"
+                                        @blur="showPassword = false" @contextmenu.prevent>
+                                        <svg viewBox="0 0 24 24" width="22" height="22" fill="none"
+                                            stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                            stroke-linejoin="round" aria-hidden="true">
+                                            <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" />
+                                            <circle cx="12" cy="12" r="3" />
+                                        </svg>
+                                    </button>
+                                </span>
                             </label>
                         </fieldset>
                         <p v-if="loginError" class="editor-message login-error" role="alert" v-text="loginError"></p>
@@ -39,6 +57,38 @@
                         <div class="editor-actions">
                             <button class="admin-button" type="button" @click="closeLogin">Luk</button>
                             <button class="admin-button primary-button" type="submit">Log ind</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div v-else-if="passwordOpen" class="display-view settings-view">
+                <div class="display-heading">
+                    <div>
+                        <p class="location">Køleskab 01</p>
+                        <h1>Skift adgangskode</h1>
+                    </div>
+                </div>
+                <form class="interval-editor" @submit.prevent="changePassword">
+                    <div class="interval-fields login-fields">
+                        <fieldset>
+                            <legend>Administrator</legend>
+                            <label>Nuværende adgangskode
+                                <input type="password" v-model="passwordForm.oldPassword" required>
+                            </label>
+                            <label>Ny adgangskode (mindst 8 tegn)
+                                <input type="password" v-model="passwordForm.newPassword" minlength="8" required>
+                            </label>
+                            <label>Gentag ny adgangskode
+                                <input type="password" v-model="passwordForm.repeatPassword" minlength="8" required>
+                            </label>
+                        </fieldset>
+                        <p v-if="passwordError" class="editor-message login-error" role="alert" v-text="passwordError">
+                        </p>
+                    </div>
+                    <div class="editor-footer">
+                        <div class="editor-actions">
+                            <button class="admin-button" type="button" @click="closePasswordEditor">Luk</button>
+                            <button class="admin-button primary-button" type="submit">Gem</button>
                         </div>
                     </div>
                 </form>
@@ -122,8 +172,8 @@
                                         <dt>Temperatur</dt>
                                         <dd class="weather-value">
                                             {{ weather.temperature.toLocaleString('da-DK', {
-                                                minimumFractionDigits: 1,
-                                                maximumFractionDigits: 1
+                                            minimumFractionDigits: 1,
+                                            maximumFractionDigits: 1
                                             }) }} °C
                                         </dd>
                                     </div>
@@ -131,7 +181,7 @@
                                         <dt>Luftfugtighed</dt>
                                         <dd class="weather-value">
                                             {{ weather.humidity.toLocaleString('da-DK', {
-                                                maximumFractionDigits: 1
+                                            maximumFractionDigits: 1
                                             }) }} %
                                         </dd>
                                     </div>
@@ -178,10 +228,12 @@
                                     :disabled="!intervals || intervalSaving" @click="openIntervalEditor">
                                     Indstil grænser
                                 </button>
-
                                 <button v-if="isAdmin" class="admin-button" type="button" :disabled="intervalSaving"
                                     @click="resetIntervals">
                                     Nulstil grænser
+                                </button>
+                                <button v-if="isAdmin" class="admin-button" type="button" @click="openPasswordEditor">
+                                    Skift adgangskode
                                 </button>
                                 <button class="admin-button lock-button"
                                     :class="{ 'primary-button': isAdmin, 'is-open': isAdmin }" type="button"
@@ -298,9 +350,16 @@
                         </section>
                     </div>
                 </section>
+
+                <Transition name="warning" appear>
+                    <footer v-if="measurementIsStale" class="display-footer measurement-warning" role="alert">
+                        <span class="warning-symbol" aria-hidden="true"></span>
+                        <span>Vi modtager ikke nye målinger fra køleskabet. Undersøg målerens forbindelse.</span>
+                    </footer>
+                </Transition>
+
             </div>
 
-            <footer class="display-footer"></footer>
         </main>
     </div>
 </body>
