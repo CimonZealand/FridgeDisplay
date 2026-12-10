@@ -923,3 +923,51 @@ h1:focus {
         }
     }
 }
+}
+
+/* Measurement warning */
+
+.measurement-warning {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1.5rem;
+    background: #fff0c2;
+    color: #633d00;
+    border-top: 3px solid #d99a00;
+    font-weight: 800;
+    font-size: 2rem;
+    min-height: 8rem;
+    padding: 1.5rem;
+    text-align: center;
+}
+
+.measurement-warning .warning-symbol {
+    --warning-symbol-size: 5rem;
+}
+.warning-enter-active,
+.warning-leave-active {
+    overflow: hidden;
+    transition: max-height .8s ease,
+                padding .8s ease,
+                opacity .6s ease,
+                transform .8s ease;
+}
+
+.warning-enter-from,
+.warning-leave-to {
+    max-height: 0;
+    padding-top: 0;
+    padding-bottom: 0;
+    opacity: 0;
+    transform: translateY(100%);
+}
+
+.warning-enter-to,
+.warning-leave-from {
+    max-height: 14rem;
+    padding-top: 1.5rem;
+    padding-bottom: 1.5rem;
+    opacity: 1;
+    transform: translateY(0);
+}

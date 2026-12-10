@@ -144,26 +144,28 @@ Vue.createApp({
         measurementSource() {
             return this.measurement?.isTestData === true ? "Testdata" : null;
         },
-        lastMeasurementTime() {
+        measurementIsStale() {
             if (!this.measurement) {
-                return "Intet tidspunkt endnu";
+                return true;
             }
 
-            const measuredAt = this.measurement.measuredAt;
-            if (typeof measuredAt !== "string" || !/(?:Z|[+-]\d{2}:\d{2})$/i.test(measuredAt)) {
-                return "Tidspunkt ukendt";
+            const measuredAt = this.measurement.timestamp;
+
+            if (!measuredAt) {
+                return true;
             }
 
-            const date = new Date(measuredAt);
-            if (Number.isNaN(date.getTime())) {
-                return "Tidspunkt ukendt";
-            }
+            const measuredAtUtc = measuredAt + "Z";
+            const measurementTime = new Date(measuredAtUtc).getTime();
 
-            return date.toLocaleString("da-DK", {
-                dateStyle: "short",
-                timeStyle: "short",
-                timeZone: "Europe/Copenhagen"
-            });
+            const currentTime = Date.now();
+            const age = currentTime - measurementTime;
+
+            if (age >= 5 * 60 * 1000) {
+                return true;
+            } else {
+                return false;
+            }
         },
         temperatureInterval() {
             return formatInterval(this.intervals?.minTemperature, this.intervals?.maxTemperature, "°C");
