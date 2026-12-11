@@ -400,7 +400,7 @@ Vue.createApp({
 
             // Ret tiden på denne senere så det bliver 5 minutter.
             // Den er sat til 5 sekunder nu for at gøre det nemmere at teste.
-            this.alarmSnoozeSecondsRemaining = 5 * 1;
+            this.alarmSnoozeSecondsRemaining = 5 * 60;
             this.stopAlarmSound();
 
             this.alarmSnoozeTimer = window.setInterval(() => {
