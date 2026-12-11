@@ -37,5 +37,29 @@ namespace TestingGround.Repositories
             var saved = _context.Measurements.Find(measurement.Id);
             Assert.NotNull(saved);
         }
+
+        [Fact]
+        public void AddMeasurement_SavesTimestampToDatabase()
+        {
+            // Arrange
+            var timestamp = new DateTime(2026, 12, 1, 12, 0, 0, DateTimeKind.Utc);
+
+            var measurement = new Measurement
+            {
+                Temperature = 25.5,
+                Humidity = 60,
+                DoorClosed = true,
+                Timestamp = timestamp
+            };
+
+            // Act
+            var result = _repository.AddMeasurement(measurement);
+
+            var saved = _context.Measurements.Find(result.Id);
+
+            // Assert
+            Assert.NotNull(saved);
+            Assert.Equal(timestamp, saved.Timestamp);
+        }
     }
 }

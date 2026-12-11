@@ -1,4 +1,5 @@
 <Solution>
   <Project Path="FridgeDisplay/FridgeDisplay.csproj" />
+  <Project Path="FrontendTests/FrontendTests.csproj" Id="151fe921-632a-4ffa-a4f7-f4692c399ca7" />
   <Project Path="TestingGround/TestingGround.csproj" />
 </Solution>

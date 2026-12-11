@@ -20,8 +20,13 @@ namespace FridgeDisplay.Repositories
 
         public Measurement AddMeasurement(Measurement measurement)
         {
-            // metoden skal tilføje measurement til listen og tilføje et unikt id til measurement, som er auto incrementeret
             measurement.Id = _nextId++;
+
+            if (measurement.Timestamp == null)
+            {
+                measurement.Timestamp = DateTime.UtcNow;
+            }
+
             _measurements.Add(measurement);
             return measurement;
         }
